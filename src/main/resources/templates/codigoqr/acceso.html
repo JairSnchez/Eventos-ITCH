@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Registrar entrada')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Registrar entrada</h1>
+      
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <div th:if="${qr != null}">
+        <ul class="list-group mb-3">
+          <li class="list-group-item"><strong>Participante:</strong>
+            <span th:text="${qr.inscripcion.estudiante.nombre + ' (' + qr.inscripcion.estudiante.matricula + ')'}"></span></li>
+          <li class="list-group-item"><strong>Evento:</strong> <span th:text="${qr.inscripcion.evento.titulo}"></span></li>
+          <li class="list-group-item"><strong>Dia del codigo:</strong>
+            <span th:text="${qr.fechaDia != null ? #temporals.format(qr.fechaDia, 'dd/MM/yyyy') : ''}"></span></li>
+          <li class="list-group-item"><strong>Vence:</strong>
+            <span th:text="${#temporals.format(qr.fechaExpiracion, 'dd/MM/yyyy HH:mm')}"></span></li>
+          <li class="list-group-item"><strong>Usado:</strong> <span th:text="${qr.fueUsado ? 'Si' : 'No'}"></span></li>
+        </ul>
+        <form th:if="${!qr.fueUsado}" th:action="@{/asistencia/validar/{c}(c=${codigo})}" method="post">
+          <button type="submit" class="btn btn-success btn-lg">Registrar entrada</button>
+        </form>
+      </div>
+      <a th:href="@{/codigoqr/validar}" class="btn btn-secondary mt-3">Registrar con otro codigo</a>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

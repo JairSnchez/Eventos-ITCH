@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Asistencia')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Asistencia</h1>
+      <p>Registro y verificacion de la entrada de participantes.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <form th:action="@{/asistencia/listar}" method="get" data-todos="/asistencia/listar" class="row g-2 mb-3">
+        <div class="col-md-8">
+          <input type="search" name="q" class="form-control" placeholder="Buscar por ID, evento o estudiante" th:value="${q}">
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-primary">Buscar</button></div>
+        <div class="col-auto"><a th:href="@{/asistencia/listar}" class="btn btn-outline-secondary">Limpiar</a></div>
+      </form>
+
+      <div class="d-flex justify-content-end gap-2 mb-3">
+        <a th:href="@{/asistencia/dias}" class="btn btn-outline-primary">Asistencia por evento</a>
+        <a th:href="@{/codigoqr/validar}" class="btn btn-primary">Registrar con codigo QR</a>
+      </div>
+
+      <table class="table table-striped align-middle">
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Evento</th>
+          <th>Estudiante</th>
+          <th>Fecha y hora de entrada</th>
+          <th>Metodo</th>
+          <th>Asistio</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="as : ${listaAsistencia}">
+          <td th:text="${as.id}"></td>
+          <td th:text="${as.evento != null ? as.evento.titulo : ''}"></td>
+          <td th:text="${as.estudiante != null ? as.estudiante.nombre : ''}"></td>
+          <td th:text="${#temporals.format(as.fechaHoraEntrada, 'dd/MM/yyyy HH:mm')}"></td>
+          <td th:text="${as.metodoValidacion}"></td>
+          <td>
+            <span th:if="${as.asistio}" class="badge bg-success">SI</span>
+            <span th:unless="${as.asistio}" class="badge bg-secondary">NO</span>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(listaAsistencia)}">
+          <td colspan="6" class="text-center" th:text="${q != null and q != '' ? 'No hay coincidencias con tu búsqueda' : 'No hay asistencias registradas.'}"></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

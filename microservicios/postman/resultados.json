@@ -1,0 +1,542 @@
+[
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Registrar estudiante",
+  "metodo": "POST",
+  "ruta": "/api/auth/registro",
+  "esperado": 201,
+  "obtenido": 201,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Registro con usuario repetido",
+  "metodo": "POST",
+  "ruta": "/api/auth/registro",
+  "esperado": 400,
+  "obtenido": 400,
+  "mensaje": "El nombre de usuario ya existe"
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Registro con correo no válido",
+  "metodo": "POST",
+  "ruta": "/api/auth/registro",
+  "esperado": 400,
+  "obtenido": 400,
+  "mensaje": "correo: must be a well-formed email address"
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Registrar segundo estudiante",
+  "metodo": "POST",
+  "ruta": "/api/auth/registro",
+  "esperado": 201,
+  "obtenido": 201,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Registrar docente",
+  "metodo": "POST",
+  "ruta": "/api/auth/registro",
+  "esperado": 201,
+  "obtenido": 201,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Login del administrador",
+  "metodo": "POST",
+  "ruta": "/api/auth/login",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Login con contraseña incorrecta",
+  "metodo": "POST",
+  "ruta": "/api/auth/login",
+  "esperado": 401,
+  "obtenido": 401,
+  "mensaje": "Usuario o contraseña incorrectos"
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Login de estudiante",
+  "metodo": "POST",
+  "ruta": "/api/auth/login",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Login del segundo estudiante",
+  "metodo": "POST",
+  "ruta": "/api/auth/login",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Consultar mi perfil",
+  "metodo": "GET",
+  "ruta": "/api/usuarios/yo",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Listar usuarios sin token",
+  "metodo": "GET",
+  "ruta": "/api/usuarios",
+  "esperado": 401,
+  "obtenido": 401,
+  "mensaje": "Falta el token o no es válido"
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Listar usuarios como estudiante",
+  "metodo": "GET",
+  "ruta": "/api/usuarios",
+  "esperado": 403,
+  "obtenido": 403,
+  "mensaje": "Tu rol no permite esta operación"
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Listar usuarios como admin",
+  "metodo": "GET",
+  "ruta": "/api/usuarios",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Consultar un usuario",
+  "metodo": "GET",
+  "ruta": "/api/usuarios/{{idAna}}",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Consultar usuario inexistente",
+  "metodo": "GET",
+  "ruta": "/api/usuarios/9999",
+  "esperado": 404,
+  "obtenido": 404,
+  "mensaje": "No existe el usuario 9999"
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Cambiar rol a organizador",
+  "metodo": "PUT",
+  "ruta": "/api/usuarios/{{idOlga}}",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Login del organizador",
+  "metodo": "POST",
+  "ruta": "/api/auth/login",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Registrar cuenta temporal",
+  "metodo": "POST",
+  "ruta": "/api/auth/registro",
+  "esperado": 201,
+  "obtenido": 201,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Usuarios (ms-usuarios)",
+  "nombre": "Desactivar cuenta",
+  "metodo": "DELETE",
+  "ruta": "/api/usuarios/{{idTemporal}}",
+  "esperado": 204,
+  "obtenido": 204,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Listar categorías",
+  "metodo": "GET",
+  "ruta": "/api/categorias",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Consultar una categoría",
+  "metodo": "GET",
+  "ruta": "/api/categorias/1",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Crear categoría sin permiso",
+  "metodo": "POST",
+  "ruta": "/api/categorias",
+  "esperado": 403,
+  "obtenido": 403,
+  "mensaje": "Tu rol no permite esta operación"
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Crear categoría",
+  "metodo": "POST",
+  "ruta": "/api/categorias",
+  "esperado": 201,
+  "obtenido": 201,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Actualizar categoría",
+  "metodo": "PUT",
+  "ruta": "/api/categorias/{{idCategoria}}",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Eliminar categoría",
+  "metodo": "DELETE",
+  "ruta": "/api/categorias/{{idCategoria}}",
+  "esperado": 204,
+  "obtenido": 204,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Listar espacios",
+  "metodo": "GET",
+  "ruta": "/api/espacios",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Consultar un espacio",
+  "metodo": "GET",
+  "ruta": "/api/espacios/1",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Crear espacio",
+  "metodo": "POST",
+  "ruta": "/api/espacios",
+  "esperado": 201,
+  "obtenido": 201,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Actualizar espacio",
+  "metodo": "PUT",
+  "ruta": "/api/espacios/{{idEspacio}}",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Eliminar espacio",
+  "metodo": "DELETE",
+  "ruta": "/api/espacios/{{idEspacio}}",
+  "esperado": 204,
+  "obtenido": 204,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Listar eventos",
+  "metodo": "GET",
+  "ruta": "/api/eventos",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Clima de un evento (API externo)",
+  "metodo": "GET",
+  "ruta": "/api/eventos/1/clima",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Clima de un evento inexistente",
+  "metodo": "GET",
+  "ruta": "/api/eventos/9999/clima",
+  "esperado": 404,
+  "obtenido": 404,
+  "mensaje": "No existe el evento 9999"
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Consultar evento inexistente",
+  "metodo": "GET",
+  "ruta": "/api/eventos/9999",
+  "esperado": 404,
+  "obtenido": 404,
+  "mensaje": "No existe el evento 9999"
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Crear evento como estudiante",
+  "metodo": "POST",
+  "ruta": "/api/eventos",
+  "esperado": 403,
+  "obtenido": 403,
+  "mensaje": "Tu rol no permite esta operación"
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Crear evento",
+  "metodo": "POST",
+  "ruta": "/api/eventos",
+  "esperado": 201,
+  "obtenido": 201,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Crear evento en espacio ocupado",
+  "metodo": "POST",
+  "ruta": "/api/eventos",
+  "esperado": 400,
+  "obtenido": 400,
+  "mensaje": "El espacio ya está ocupado en ese horario"
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Cupo mayor que la capacidad",
+  "metodo": "POST",
+  "ruta": "/api/eventos",
+  "esperado": 400,
+  "obtenido": 400,
+  "mensaje": "El cupo supera la capacidad del espacio (200)"
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Actualizar evento",
+  "metodo": "PUT",
+  "ruta": "/api/eventos/{{idEvento}}",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Consultar un evento",
+  "metodo": "GET",
+  "ruta": "/api/eventos/{{idEvento}}",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Inscribirse",
+  "metodo": "POST",
+  "ruta": "/api/inscripciones",
+  "esperado": 201,
+  "obtenido": 201,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Inscripción repetida",
+  "metodo": "POST",
+  "ruta": "/api/inscripciones",
+  "esperado": 400,
+  "obtenido": 400,
+  "mensaje": "Ya estás inscrito en este evento"
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Inscribirse con cupo lleno (lista de espera)",
+  "metodo": "POST",
+  "ruta": "/api/inscripciones",
+  "esperado": 201,
+  "obtenido": 201,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Inscribirse a un evento inexistente",
+  "metodo": "POST",
+  "ruta": "/api/inscripciones",
+  "esperado": 404,
+  "obtenido": 404,
+  "mensaje": "No existe el evento 9999"
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Mis inscripciones",
+  "metodo": "GET",
+  "ruta": "/api/inscripciones/mias",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Inscritos de un evento",
+  "metodo": "GET",
+  "ruta": "/api/inscripciones/evento/{{idEvento}}",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Inscritos sin permiso",
+  "metodo": "GET",
+  "ruta": "/api/inscripciones/evento/{{idEvento}}",
+  "esperado": 403,
+  "obtenido": 403,
+  "mensaje": "Tu rol no permite esta operación"
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Ver mi código QR",
+  "metodo": "GET",
+  "ruta": "/api/inscripciones/{{idIns}}/qr",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Ver el QR de otra persona",
+  "metodo": "GET",
+  "ruta": "/api/inscripciones/{{idIns}}/qr",
+  "esperado": 403,
+  "obtenido": 403,
+  "mensaje": "La inscripción pertenece a otra persona"
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Constancia sin asistencia",
+  "metodo": "POST",
+  "ruta": "/api/constancias",
+  "esperado": 400,
+  "obtenido": 400,
+  "mensaje": "Aún no cumples el 80 % de asistencia que pide la constancia"
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Registrar asistencia",
+  "metodo": "POST",
+  "ruta": "/api/asistencias",
+  "esperado": 201,
+  "obtenido": 201,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Asistencia repetida",
+  "metodo": "POST",
+  "ruta": "/api/asistencias",
+  "esperado": 400,
+  "obtenido": 400,
+  "mensaje": "La asistencia de hoy ya estaba registrada"
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Código de asistencia inexistente",
+  "metodo": "POST",
+  "ruta": "/api/asistencias",
+  "esperado": 404,
+  "obtenido": 404,
+  "mensaje": "El código no corresponde a ninguna inscripción"
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Asistencias del evento",
+  "metodo": "GET",
+  "ruta": "/api/asistencias/evento/{{idEvento}}",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Emitir constancia",
+  "metodo": "POST",
+  "ruta": "/api/constancias",
+  "esperado": 201,
+  "obtenido": 201,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Descargar constancia en PDF",
+  "metodo": "GET",
+  "ruta": "/api/constancias/{{idConstancia}}/pdf",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Cancelar inscripción",
+  "metodo": "DELETE",
+  "ruta": "/api/inscripciones/{{idIns}}",
+  "esperado": 204,
+  "obtenido": 204,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Lista de espera promovida",
+  "metodo": "GET",
+  "ruta": "/api/inscripciones/mias",
+  "esperado": 200,
+  "obtenido": 200,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Catálogos y eventos (ms-eventos)",
+  "nombre": "Cancelar evento",
+  "metodo": "DELETE",
+  "ruta": "/api/eventos/{{idEvento}}",
+  "esperado": 204,
+  "obtenido": 204,
+  "mensaje": ""
+ },
+ {
+  "carpeta": "Inscripciones (ms-inscripciones)",
+  "nombre": "Inscribirse a un evento cancelado",
+  "metodo": "POST",
+  "ruta": "/api/inscripciones",
+  "esperado": 400,
+  "obtenido": 400,
+  "mensaje": "El evento está cancelado"
+ }
+]

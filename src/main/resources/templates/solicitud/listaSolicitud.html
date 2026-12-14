@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Solicitudes de inscripcion')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Solicitudes de inscripcion</h1>
+      <p>Pendientes de los eventos que administras.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead><tr><th>Evento</th><th>Participante</th><th>Control / RFC</th><th>Tipo</th><th>Fecha</th><th>Acciones</th></tr></thead>
+        <tbody>
+        <tr th:each="i : ${listaSolicitud}">
+          <td th:text="${i.evento.titulo}"></td>
+          <td th:text="${i.estudiante.nombre}"></td>
+          <td th:text="${i.estudiante.matricula}"></td>
+          <td th:text="${i.estudiante.usuario != null ? i.estudiante.usuario.rol : 'SIN CUENTA'}"></td>
+          <td th:text="${#temporals.format(i.fechaInscripcion, 'dd/MM/yyyy HH:mm')}"></td>
+          <td>
+            <form th:action="@{/inscripcion/aceptar/{id}(id=${i.id})}" method="post" class="d-inline">
+              <input type="hidden" name="volver" value="solicitudes">
+              <button type="submit" class="btn btn-sm btn-success mb-1">Aceptar</button>
+            </form>
+            <form th:action="@{/inscripcion/rechazar/{id}(id=${i.id})}" method="post" class="d-inline"
+                  th:attr="data-confirmar=${'¿Rechazar la solicitud de ' + i.estudiante.nombre + '?'}">
+              <input type="hidden" name="volver" value="solicitudes">
+              <button type="submit" class="btn btn-sm btn-danger mb-1">Rechazar</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(listaSolicitud)}"><td colspan="6" class="text-center">No hay solicitudes pendientes.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

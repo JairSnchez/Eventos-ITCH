@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Codigos QR')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Codigos QR de acceso</h1>
+      <p th:if="${propios}">Muestra el codigo de hoy a la persona que organiza el evento. Cada codigo se usa una sola vez.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <th:block th:each="g : ${grupos}">
+        <h4 class="mt-3" th:text="${g.inscripcion().evento.titulo + (propios ? '' : ' - ' + g.inscripcion().estudiante.nombre)}"></h4>
+        <div class="row g-3 mb-3">
+          <div class="col-md-4" th:each="t : ${g.tarjetas()}">
+            <div class="card h-100 text-center p-3" th:classappend="${t.hoy()} ? 'border-primary border-3'">
+              <h5 th:text="${'Dia ' + t.numero() + ' - ' + #temporals.format(t.qr().fechaDia, 'dd/MM/yyyy')}"></h5>
+              <div>
+                <span th:if="${t.hoy()}" class="badge bg-primary">HOY</span>
+                <span th:if="${t.estado() == 'USADO'}" class="badge bg-success">Usado</span>
+                <span th:if="${t.estado() == 'PENDIENTE'}" class="badge bg-warning text-dark">Pendiente</span>
+                <span th:if="${t.estado() == 'VENCIDO'}" class="badge bg-secondary">Vencido sin usar</span>
+              </div>
+              <img th:src="${t.imagen()}" alt="Codigo QR" class="img-fluid mx-auto my-2" style="max-width: 220px;"
+                   th:classappend="${t.estado() != 'PENDIENTE'} ? 'opacity-25'">
+              <code class="text-break small" th:text="${t.qr().codigo}"></code>
+              <small class="text-muted" th:text="${'Vence: ' + #temporals.format(t.qr().fechaExpiracion, 'dd/MM/yyyy HH:mm')}"></small>
+            </div>
+          </div>
+        </div>
+      </th:block>
+      <p th:if="${#lists.isEmpty(grupos)}" class="text-center">No tienes inscripciones confirmadas con codigo QR.</p>
+      <a th:href="@{${propios ? '/inscripcion/mias' : '/codigoqr/listar'}}" class="btn btn-secondary">Volver</a>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

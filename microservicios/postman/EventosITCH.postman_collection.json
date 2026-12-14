@@ -1,0 +1,1866 @@
+{
+ "info": {
+  "name": "Eventos ITCH - microservicios",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "event": [
+  {
+   "listen": "prerequest",
+   "script": {
+    "exec": [
+     "pm.collectionVariables.set('hoy', new Date().toLocaleDateString('sv-SE'));"
+    ],
+    "type": "text/javascript"
+   }
+  }
+ ],
+ "variable": [
+  {
+   "key": "gateway",
+   "value": "http://localhost:8090"
+  },
+  {
+   "key": "claveAdmin",
+   "value": ""
+  },
+  {
+   "key": "clavePrueba",
+   "value": "Prueba12345"
+  }
+ ],
+ "item": [
+  {
+   "name": "01 Registrar estudiante",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/auth/registro",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"nombre\": \"Anita de Prueba\",\n  \"correo\": \"anita@example.com\",\n  \"username\": \"anita\",\n  \"password\": \"{{clavePrueba}}\",\n  \"rol\": \"ESTUDIANTE\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+       "if (pm.response.code === 201) pm.collectionVariables.set('idAna', pm.response.json().id);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "02 Registro con usuario repetido",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/auth/registro",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"nombre\": \"Anita de Prueba\",\n  \"correo\": \"anita@example.com\",\n  \"username\": \"anita\",\n  \"password\": \"{{clavePrueba}}\",\n  \"rol\": \"ESTUDIANTE\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "03 Registro con correo no válido",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/auth/registro",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"nombre\": \"Beto de Prueba\",\n  \"correo\": \"no-es-correo\",\n  \"username\": \"beto\",\n  \"password\": \"{{clavePrueba}}\",\n  \"rol\": \"ESTUDIANTE\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "04 Registrar segundo estudiante",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/auth/registro",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"nombre\": \"Beto de Prueba\",\n  \"correo\": \"beto@example.com\",\n  \"username\": \"beto\",\n  \"password\": \"{{clavePrueba}}\",\n  \"rol\": \"ESTUDIANTE\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+       "if (pm.response.code === 201) pm.collectionVariables.set('idBeto', pm.response.json().id);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "05 Registrar docente",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/auth/registro",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"nombre\": \"Olga de Prueba\",\n  \"correo\": \"olga@example.com\",\n  \"username\": \"olga\",\n  \"password\": \"{{clavePrueba}}\",\n  \"rol\": \"DOCENTE\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+       "if (pm.response.code === 201) pm.collectionVariables.set('idOlga', pm.response.json().id);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "06 Login del administrador",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/auth/login",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"{{claveAdmin}}\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+       "if (pm.response.code === 200) pm.collectionVariables.set('admin', pm.response.json().token);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "07 Login con contraseña incorrecta",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/auth/login",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"username\": \"anita\",\n  \"password\": \"incorrecta1\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 401', () => pm.response.to.have.status(401));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "08 Login de estudiante",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/auth/login",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"username\": \"anita\",\n  \"password\": \"{{clavePrueba}}\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+       "if (pm.response.code === 200) pm.collectionVariables.set('ana', pm.response.json().token);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "09 Login del segundo estudiante",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/auth/login",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"username\": \"beto\",\n  \"password\": \"{{clavePrueba}}\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+       "if (pm.response.code === 200) pm.collectionVariables.set('beto', pm.response.json().token);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "10 Consultar mi perfil",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/usuarios/yo",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{ana}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "11 Listar usuarios sin token",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/usuarios",
+    "header": []
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 401', () => pm.response.to.have.status(401));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "12 Listar usuarios como estudiante",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/usuarios",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{ana}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 403', () => pm.response.to.have.status(403));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "13 Listar usuarios como admin",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/usuarios",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{admin}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "14 Consultar un usuario",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/usuarios/{{idAna}}",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{admin}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "15 Consultar usuario inexistente",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/usuarios/9999",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{admin}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 404', () => pm.response.to.have.status(404));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "16 Cambiar rol a organizador",
+   "request": {
+    "method": "PUT",
+    "url": "{{gateway}}/api/usuarios/{{idOlga}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{admin}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"nombre\": \"Olga de Prueba\",\n  \"correo\": \"olga@example.com\",\n  \"rol\": \"ORGANIZADOR\",\n  \"activo\": true\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "17 Login del organizador",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/auth/login",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"username\": \"olga\",\n  \"password\": \"{{clavePrueba}}\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+       "if (pm.response.code === 200) pm.collectionVariables.set('olga', pm.response.json().token);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "18 Registrar cuenta temporal",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/auth/registro",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"nombre\": \"Temporal de Prueba\",\n  \"correo\": \"temporal@example.com\",\n  \"username\": \"temporal\",\n  \"password\": \"{{clavePrueba}}\",\n  \"rol\": \"ESTUDIANTE\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+       "if (pm.response.code === 201) pm.collectionVariables.set('idTemporal', pm.response.json().id);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "19 Desactivar cuenta",
+   "request": {
+    "method": "DELETE",
+    "url": "{{gateway}}/api/usuarios/{{idTemporal}}",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{admin}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "20 Listar categorías",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/categorias",
+    "header": []
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "21 Consultar una categoría",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/categorias/1",
+    "header": []
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "22 Crear categoría sin permiso",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/categorias",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{ana}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"nombre\": \"Ciencia\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 403', () => pm.response.to.have.status(403));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "23 Crear categoría",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/categorias",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{admin}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"nombre\": \"Ciencia\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+       "if (pm.response.code === 201) pm.collectionVariables.set('idCategoria', pm.response.json().id);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "24 Actualizar categoría",
+   "request": {
+    "method": "PUT",
+    "url": "{{gateway}}/api/categorias/{{idCategoria}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{admin}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"nombre\": \"Ciencia y tecnología\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "25 Eliminar categoría",
+   "request": {
+    "method": "DELETE",
+    "url": "{{gateway}}/api/categorias/{{idCategoria}}",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{admin}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "26 Listar espacios",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/espacios",
+    "header": []
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "27 Consultar un espacio",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/espacios/1",
+    "header": []
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "28 Crear espacio",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/espacios",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{admin}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"nombre\": \"Sala de juntas\",\n  \"capacidad\": 20\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+       "if (pm.response.code === 201) pm.collectionVariables.set('idEspacio', pm.response.json().id);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "29 Actualizar espacio",
+   "request": {
+    "method": "PUT",
+    "url": "{{gateway}}/api/espacios/{{idEspacio}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{admin}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"nombre\": \"Sala de juntas\",\n  \"capacidad\": 25\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "30 Eliminar espacio",
+   "request": {
+    "method": "DELETE",
+    "url": "{{gateway}}/api/espacios/{{idEspacio}}",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{admin}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "31 Listar eventos",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/eventos",
+    "header": []
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "32 Clima de un evento (API externo)",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/eventos/1/clima",
+    "header": []
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "33 Clima de un evento inexistente",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/eventos/9999/clima",
+    "header": []
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 404', () => pm.response.to.have.status(404));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "34 Consultar evento inexistente",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/eventos/9999",
+    "header": []
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 404', () => pm.response.to.have.status(404));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "35 Crear evento como estudiante",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/eventos",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{ana}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"titulo\": \"Sin permiso\",\n  \"descripcion\": \"Evento de prueba\",\n  \"idCategoria\": 1,\n  \"idEspacio\": 1,\n  \"fechaInicio\": \"{{hoy}}\",\n  \"fechaFin\": \"{{hoy}}\",\n  \"horaInicio\": \"00:00\",\n  \"horaFin\": \"23:59\",\n  \"cupo\": 5\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 403', () => pm.response.to.have.status(403));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "36 Crear evento",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/eventos",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{olga}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"titulo\": \"Conferencia de IA\",\n  \"descripcion\": \"Evento de prueba\",\n  \"idCategoria\": 1,\n  \"idEspacio\": 1,\n  \"fechaInicio\": \"{{hoy}}\",\n  \"fechaFin\": \"{{hoy}}\",\n  \"horaInicio\": \"00:00\",\n  \"horaFin\": \"23:59\",\n  \"cupo\": 1\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+       "if (pm.response.code === 201) pm.collectionVariables.set('idEvento', pm.response.json().id);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "37 Crear evento en espacio ocupado",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/eventos",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{olga}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"titulo\": \"Choque de horario\",\n  \"descripcion\": \"Evento de prueba\",\n  \"idCategoria\": 1,\n  \"idEspacio\": 1,\n  \"fechaInicio\": \"{{hoy}}\",\n  \"fechaFin\": \"{{hoy}}\",\n  \"horaInicio\": \"00:00\",\n  \"horaFin\": \"23:59\",\n  \"cupo\": 5\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "38 Cupo mayor que la capacidad",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/eventos",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{olga}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"titulo\": \"Demasiado cupo\",\n  \"descripcion\": \"Evento de prueba\",\n  \"idCategoria\": 1,\n  \"idEspacio\": 1,\n  \"fechaInicio\": \"{{hoy}}\",\n  \"fechaFin\": \"{{hoy}}\",\n  \"horaInicio\": \"00:00\",\n  \"horaFin\": \"23:59\",\n  \"cupo\": 999\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "39 Actualizar evento",
+   "request": {
+    "method": "PUT",
+    "url": "{{gateway}}/api/eventos/{{idEvento}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{olga}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"titulo\": \"Conferencia de Inteligencia Artificial\",\n  \"descripcion\": \"Evento de prueba\",\n  \"idCategoria\": 1,\n  \"idEspacio\": 1,\n  \"fechaInicio\": \"{{hoy}}\",\n  \"fechaFin\": \"{{hoy}}\",\n  \"horaInicio\": \"00:00\",\n  \"horaFin\": \"23:59\",\n  \"cupo\": 1\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "40 Consultar un evento",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/eventos/{{idEvento}}",
+    "header": []
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "41 Inscribirse",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/inscripciones",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{ana}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"idEvento\": \"{{idEvento}}\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+       "if (pm.response.code === 201) pm.collectionVariables.set('idIns', pm.response.json().id);",
+       "if (pm.response.code === 201) pm.collectionVariables.set('codigo', pm.response.json().codigo);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "42 Inscripción repetida",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/inscripciones",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{ana}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"idEvento\": \"{{idEvento}}\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "43 Inscribirse con cupo lleno (lista de espera)",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/inscripciones",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{beto}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"idEvento\": \"{{idEvento}}\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+       "if (pm.response.code === 201) pm.collectionVariables.set('idInsBeto', pm.response.json().id);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "44 Inscribirse a un evento inexistente",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/inscripciones",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{ana}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"idEvento\": 9999\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 404', () => pm.response.to.have.status(404));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "45 Mis inscripciones",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/inscripciones/mias",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{ana}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "46 Inscritos de un evento",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/inscripciones/evento/{{idEvento}}",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{olga}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "47 Inscritos sin permiso",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/inscripciones/evento/{{idEvento}}",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{ana}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 403', () => pm.response.to.have.status(403));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "48 Ver mi código QR",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/inscripciones/{{idIns}}/qr",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{ana}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "49 Ver el QR de otra persona",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/inscripciones/{{idIns}}/qr",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{beto}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 403', () => pm.response.to.have.status(403));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "50 Constancia sin asistencia",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/constancias",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{ana}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"idInscripcion\": \"{{idIns}}\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "51 Registrar asistencia",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/asistencias",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{olga}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"codigo\": \"{{codigo}}\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 201', () => pm.response.to.have.status(201));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "52 Asistencia repetida",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/asistencias",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{olga}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"codigo\": \"{{codigo}}\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "53 Código de asistencia inexistente",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/asistencias",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{olga}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"codigo\": \"no-existe\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 404', () => pm.response.to.have.status(404));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "54 Asistencias del evento",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/asistencias/evento/{{idEvento}}",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{olga}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "55 Emitir constancia",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/constancias",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{ana}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"idInscripcion\": \"{{idIns}}\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 201', () => pm.response.to.have.status(201));",
+       "if (pm.response.code === 201) pm.collectionVariables.set('idConstancia', pm.response.json().id);"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "56 Descargar constancia en PDF",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/constancias/{{idConstancia}}/pdf",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{ana}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "57 Cancelar inscripción",
+   "request": {
+    "method": "DELETE",
+    "url": "{{gateway}}/api/inscripciones/{{idIns}}",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{ana}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "58 Lista de espera promovida",
+   "request": {
+    "method": "GET",
+    "url": "{{gateway}}/api/inscripciones/mias",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{beto}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 200', () => pm.response.to.have.status(200));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "59 Cancelar evento",
+   "request": {
+    "method": "DELETE",
+    "url": "{{gateway}}/api/eventos/{{idEvento}}",
+    "header": [],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{olga}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 204', () => pm.response.to.have.status(204));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  },
+  {
+   "name": "60 Inscribirse a un evento cancelado",
+   "request": {
+    "method": "POST",
+    "url": "{{gateway}}/api/inscripciones",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "auth": {
+     "type": "bearer",
+     "bearer": [
+      {
+       "key": "token",
+       "value": "{{ana}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"idEvento\": \"{{idEvento}}\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('Responde 400', () => pm.response.to.have.status(400));"
+      ],
+      "type": "text/javascript"
+     }
+    }
+   ]
+  }
+ ]
+}

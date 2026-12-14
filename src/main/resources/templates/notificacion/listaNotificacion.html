@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Notificaciones')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Notificaciones</h1>
+      <p>Avisos de inscripciones, cambios, recordatorios y constancias.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+        <form th:action="@{/notificacion/listar}" method="get" data-todos="/notificacion/listar" class="d-flex gap-2">
+          <input type="search" name="q" class="form-control" th:placeholder="${esAdmin} ? 'Titulo o persona' : 'Titulo'" th:value="${q}">
+          <button type="submit" class="btn btn-primary">Buscar</button>
+        </form>
+        <div class="d-flex gap-2">
+          <form th:action="@{/notificacion/marcartodas}" method="post">
+            <button type="submit" class="btn btn-outline-primary">Marcar todas mis notificaciones como leidas</button>
+          </form>
+          <a th:if="${puedeEnviar}" th:href="@{/notificacion/enviar}" class="btn btn-success">Nueva notificacion</a>
+        </div>
+      </div>
+      <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead><tr><th>Fecha</th><th>Para</th><th>Titulo</th><th>Mensaje</th><th>Tipo</th><th>Leida</th><th>Acciones</th></tr></thead>
+        <tbody>
+        <tr th:each="n : ${listaNotificacion}" th:classappend="${!n.leido} ? 'fw-bold'">
+          <td th:text="${#temporals.format(n.fechaEnvio, 'dd/MM/yyyy HH:mm')}"></td>
+          <td th:text="${n.usuario.nombreCompleto}"></td>
+          <td><span th:if="${!n.leido}" class="badge bg-primary me-1">Nueva</span><span th:text="${n.titulo}"></span></td>
+          <td th:text="${n.mensaje}"></td>
+          <td th:text="${n.tipo}"></td>
+          <td th:text="${n.leido} ? 'Si' : 'No'"></td>
+          <td>
+            <form th:if="${!n.leido and n.usuario.id == miId}" th:action="@{/notificacion/leer/{id}(id=${n.id})}" method="post">
+              <button type="submit" class="btn btn-sm btn-primary">Marcar leida</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(listaNotificacion)}">
+          <td colspan="7" class="text-center" th:text="${q != null and q != '' ? 'No hay coincidencias con tu busqueda' : 'No hay notificaciones.'}"></td>
+        </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

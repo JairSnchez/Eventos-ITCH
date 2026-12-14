@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Clima')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Clima</h1>
+      <p>Pronostico actual del lugar del evento, con alerta de riesgo para eventos al aire libre.</p>
+      <a th:href="@{/clima/eventos}" class="btn btn-outline-light btn-sm">Riesgo por evento (pronostico de cada dia)</a>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <!-- Formulario de consulta -->
+      <div class="card mb-4">
+        <div class="card-body">
+          <form th:action="@{/clima}" method="get" class="row g-3">
+            <div class="col-md-5 position-relative">
+              <label for="ciudad" class="form-label">Ciudad o poblado</label>
+              <input type="text" id="ciudad" name="ciudad" class="form-control" maxlength="150"
+                     placeholder="Escribe una ciudad, por ejemplo Xalapa" th:value="${ciudad}">
+              <!-- Las coordenadas se llenan solas al elegir una sugerencia; el usuario no las escribe -->
+              <input type="hidden" id="latitud" name="latitud">
+              <input type="hidden" id="longitud" name="longitud">
+              <ul id="sugerencias" class="list-group position-absolute w-100 shadow-sm"
+                  style="z-index: 1050; top: 100%;"></ul>
+            </div>
+            <div class="col-md-2">
+              <label for="idEvento" class="form-label">Evento (opcional)</label>
+              <select id="idEvento" name="idEvento" class="form-select">
+                <option value="">-- Sin evento --</option>
+                <option th:each="ev : ${eventos}" th:value="${ev.id}" th:text="${ev.titulo + (ev.esAlAireLibre ? ' (aire libre)' : '')}"
+                        th:selected="${idEvento != null and idEvento == ev.id}"></option>
+              </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+              <button type="submit" class="btn btn-primary w-100">Consultar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Alerta de riesgo: no cancela el evento, la decision es del organizador -->
+      <div th:if="${clima != null and avisarRiesgo}" class="alert alert-danger" role="alert">
+        <h5 class="alert-heading mb-2" style="color:#dc3545;">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <em>Evento en riesgo por condiciones meteorológicas.</em>
+        </h5>
+        <p class="mb-2">El sistema no cancela el evento automaticamente. El organizador puede elegir:</p>
+        <a th:href="@{/clima/eventos}" class="btn btn-sm btn-light">Decidir en Riesgo por evento</a>
+      </div>
+
+      <!-- Resultado -->
+      <div th:if="${clima != null}" class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span>
+            <strong th:text="${clima.ciudad != null ? clima.ciudad : 'Ubicacion'}"></strong>
+          </span>
+          <span th:if="${clima.evento != null}" class="badge bg-info text-dark" th:text="'Evento: ' + ${clima.evento.titulo}"></span>
+        </div>
+        <div class="card-body">
+          <div class="row text-center g-3">
+            <div class="col-6 col-md-3">
+              <div class="text-muted small">Temperatura</div>
+              <div class="fs-4" th:text="${clima.temperatura != null ? #numbers.formatDecimal(clima.temperatura, 1, 1) + ' °C' : '-'}"></div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="text-muted small">Probabilidad de lluvia</div>
+              <div class="fs-4" th:text="${clima.probabilidadLluvia != null ? clima.probabilidadLluvia + ' %' : '-'}"></div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="text-muted small">Condicion</div>
+              <div class="fs-5" th:text="${clima.condicionClimatica != null ? clima.condicionClimatica : '-'}"></div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="text-muted small">Viento</div>
+              <div class="fs-4" th:text="${clima.velocidadViento != null ? #numbers.formatDecimal(clima.velocidadViento, 1, 1) + ' km/h' : '-'}"></div>
+            </div>
+          </div>
+          <p class="text-muted small mt-3 mb-0">
+            Consultado: <span th:text="${#temporals.format(clima.fechaConsulta, 'dd/MM/yyyy HH:mm')}"></span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Historial -->
+      <h4 class="mb-3">Consultas anteriores</h4>
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Ciudad</th>
+            <th>Evento</th>
+            <th>Temp.</th>
+            <th>Lluvia</th>
+            <th>Condicion</th>
+            <th>Viento</th>
+            <th>Riesgo</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="h : ${historial}">
+            <td th:text="${#temporals.format(h.fechaConsulta, 'dd/MM/yyyy HH:mm')}"></td>
+            <td th:text="${h.ciudad}"></td>
+            <td th:text="${h.evento != null ? h.evento.titulo : '-'}"></td>
+            <td th:text="${h.temperatura != null ? #numbers.formatDecimal(h.temperatura, 1, 1) + ' °C' : '-'}"></td>
+            <td th:text="${h.probabilidadLluvia != null ? h.probabilidadLluvia + ' %' : '-'}"></td>
+            <td th:text="${h.condicionClimatica}"></td>
+            <td th:text="${h.velocidadViento != null ? #numbers.formatDecimal(h.velocidadViento, 1, 1) + ' km/h' : '-'}"></td>
+            <td>
+              <span th:if="${h.alertaRiesgo}" class="badge bg-danger">En riesgo</span>
+              <span th:unless="${h.alertaRiesgo}" class="badge bg-success">Sin alerta</span>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(historial)}">
+            <td colspan="8" class="text-center">Aun no hay consultas.</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+
+<!-- Autocompletado de ciudades: consulta /api/clima/lugares mientras se escribe -->
+<script th:inline="javascript">
+(function () {
+  var input = document.getElementById('ciudad');
+  var latI = document.getElementById('latitud');
+  var lonI = document.getElementById('longitud');
+  var lista = document.getElementById('sugerencias');
+  var url = /*[[@{/clima/lugares}]]*/ '/clima/lugares';
+  var timer = null;
+
+  input.setAttribute('autocomplete', 'off');
+
+  function limpiar() { lista.innerHTML = ''; }
+
+  function pintar(items) {
+    limpiar();
+    items.forEach(function (s) {
+      var li = document.createElement('li');
+      li.className = 'list-group-item list-group-item-action';
+      li.textContent = s.etiqueta + (s.origen === 'historial' ? '  (consultada antes)' : '');
+      li.addEventListener('click', function () {
+        input.value = s.etiqueta;
+        latI.value = s.latitud;
+        lonI.value = s.longitud;
+        limpiar();
+      });
+      lista.appendChild(li);
+    });
+  }
+
+  input.addEventListener('input', function () {
+    // Si el usuario cambia el texto, las coordenadas anteriores ya no sirven
+    latI.value = '';
+    lonI.value = '';
+    clearTimeout(timer);
+    var q = input.value.trim();
+    if (q.length < 2) { limpiar(); return; }
+    timer = setTimeout(function () {
+      fetch(url + '?q=' + encodeURIComponent(q))
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(pintar)
+        .catch(limpiar);
+    }, 300);
+  });
+
+  document.addEventListener('click', function (e) {
+    if (e.target !== input && !lista.contains(e.target)) { limpiar(); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Panel del participante')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Panel del participante</h1>
+      
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <div class="card p-4 mb-3">
+        <div class="d-flex gap-3 align-items-center">
+          <img th:src="@{/imagenes/{f}(f=${participante.usuario.fotografia})}" alt="" class="rounded-circle" width="80" height="80" style="object-fit: cover;">
+          <div>
+            <h4 class="mb-1" th:text="${participante.nombre}"></h4>
+            <div th:text="${participante.matricula + ' · ' + participante.usuario.rol}"></div>
+            <div th:text="${participante.correo + (participante.usuario.telefono != null ? ' · ' + participante.usuario.telefono : '')}"></div>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <a th:href="@{/inscripcion/crear(idEstudiante=${participante.id})}" class="btn btn-success">Inscribir a un evento</a>
+        <a th:href="@{/participante/listar}" class="btn btn-secondary">Volver</a>
+      </div>
+
+      <h4 class="mt-4">Inscripciones</h4>
+      <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead><tr><th>Evento</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>
+        <tr th:each="i : ${inscripciones}">
+          <td th:text="${i.evento.titulo}"></td>
+          <td th:text="${#temporals.format(i.fechaInscripcion, 'dd/MM/yyyy HH:mm')}"></td>
+          <td><th:block th:replace="~{fragmentos/badges :: inscripcion(${i.estado}, ${posiciones[i.id]})}"></th:block></td>
+          <td>
+            <th:block th:if="${gestionables.contains(i.id)}">
+              <form th:if="${(i.estado.name() == 'INSCRITO' or i.estado.name() == 'EN_LISTA_ESPERA') and !i.evento.yaEmpezo()}"
+                  th:action="@{/inscripcion/cancelar/{id}(id=${i.id})}" method="post" class="d-inline"
+                  th:attr="data-confirmar=${'¿Dar de baja a ' + i.estudiante.nombre + '?'}">
+              <input type="hidden" name="volver" value="participante">
+              <button type="submit" class="btn btn-sm btn-danger mb-1">Dar de baja</button>
+            </form>
+            </th:block>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(inscripciones)}"><td colspan="4" class="text-center text-muted">Sin inscripciones.</td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h4 class="mt-4">Constancias</h4>
+      <ul class="list-group mb-3">
+        <li class="list-group-item d-flex justify-content-between" th:each="c : ${constancias}">
+          <span th:text="${c.evento.titulo + ' - ' + c.folioUnico}"></span>
+          <a th:href="@{/constancia/vista/{id}(id=${c.id})}">Ver</a>
+        </li>
+        <li class="list-group-item text-muted" th:if="${#lists.isEmpty(constancias)}">Sin constancias.</li>
+      </ul>
+
+      <th:block th:if="${notificaciones != null}">
+        <h4 class="mt-4">Notificaciones</h4>
+        <ul class="list-group">
+          <li class="list-group-item" th:each="n : ${notificaciones}" th:classappend="${!n.leido} ? 'fw-bold'">
+            <div th:text="${#temporals.format(n.fechaEnvio, 'dd/MM/yyyy HH:mm') + ' - ' + n.titulo}"></div>
+            <small th:text="${n.mensaje}"></small>
+          </li>
+          <li class="list-group-item text-muted" th:if="${#lists.isEmpty(notificaciones)}">Sin notificaciones.</li>
+        </ul>
+      </th:block>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,81 @@
+name: tspw-micro
+
+x-eureka: &eureka
+  EUREKA_URL: http://eureka-server:8761/eureka/
+  TZ: America/Mexico_City
+
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    ports: ["127.0.0.1:13306:3306"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      SERVICE_DB_PASSWORD: ${SERVICE_DB_PASSWORD}
+      TZ: America/Mexico_City
+    volumes:
+      - datos:/var/lib/mysql
+      - ../database-scripts/ms-usuarios/01-crear.sql:/docker-entrypoint-initdb.d/10-usuarios.sql:ro
+      - ../database-scripts/ms-eventos/01-crear.sql:/docker-entrypoint-initdb.d/20-eventos.sql:ro
+      - ../database-scripts/ms-eventos/02-datos-ejemplo.sql:/docker-entrypoint-initdb.d/21-eventos-datos.sql:ro
+      - ../database-scripts/ms-inscripciones/01-crear.sql:/docker-entrypoint-initdb.d/30-inscripciones.sql:ro
+      - ./docker/90-usuarios.sh:/docker-entrypoint-initdb.d/90-usuarios.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      retries: 30
+
+  eureka-server:
+    build: { context: ., args: { SERVICIO: eureka-server } }
+    restart: unless-stopped
+    ports: ["127.0.0.1:8761:8761"]
+
+  api-gateway:
+    build: { context: ., args: { SERVICIO: api-gateway } }
+    restart: unless-stopped
+    depends_on: [eureka-server]
+    ports: ["${GATEWAY_PORT:-8090}:8090"]
+    environment: *eureka
+
+  ms-usuarios:
+    build: { context: ., args: { SERVICIO: ms-usuarios } }
+    restart: unless-stopped
+    depends_on:
+      mysql: { condition: service_healthy }
+      eureka-server: { condition: service_started }
+    environment:
+      <<: *eureka
+      DB_HOST: mysql
+      DB_USER: ms_usuarios
+      DB_PASSWORD: ${SERVICE_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+
+  ms-eventos:
+    build: { context: ., args: { SERVICIO: ms-eventos } }
+    restart: unless-stopped
+    depends_on:
+      mysql: { condition: service_healthy }
+      eureka-server: { condition: service_started }
+    environment:
+      <<: *eureka
+      DB_HOST: mysql
+      DB_USER: ms_eventos
+      DB_PASSWORD: ${SERVICE_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+
+  ms-inscripciones:
+    build: { context: ., args: { SERVICIO: ms-inscripciones } }
+    restart: unless-stopped
+    depends_on:
+      mysql: { condition: service_healthy }
+      eureka-server: { condition: service_started }
+    environment:
+      <<: *eureka
+      DB_HOST: mysql
+      DB_USER: ms_inscripciones
+      DB_PASSWORD: ${SERVICE_DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+
+volumes:
+  datos:

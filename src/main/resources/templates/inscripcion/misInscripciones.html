@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Mis inscripciones')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Mis inscripciones</h1>
+      <p>Tus registros a eventos y tu lugar en las listas de espera.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+        <tr><th>Evento</th><th>Horario</th><th>Fecha del registro</th><th>Estado</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="i : ${listaInscripcion}" th:with="e=${i.evento}">
+          <td th:text="${e.titulo}"></td>
+          <td th:text="${e.tieneHorario() ? #temporals.format(e.fechaInicio, 'dd/MM/yyyy') + ' al ' + #temporals.format(e.fechaFin, 'dd/MM/yyyy') + ', ' + e.horaInicio + ' a ' + e.horaFin : 'Sin horario'}"></td>
+          <td th:text="${#temporals.format(i.fechaInscripcion, 'dd/MM/yyyy HH:mm')}"></td>
+          <td>
+            <th:block th:replace="~{fragmentos/badges :: inscripcion(${i.estado}, ${posiciones[i.id]})}"></th:block>
+            <small class="d-block text-muted" th:if="${i.estado.name() == 'SOLICITADA'}">Esperando respuesta del organizador</small>
+          </td>
+          <td>
+            <a th:if="${i.estado.name() == 'INSCRITO'}" th:href="@{/codigoqr/inscripcion/{id}(id=${i.id})}" class="btn btn-sm btn-info mb-1">Mis QR</a>
+            <form th:if="${(i.estado.name() == 'INSCRITO' or i.estado.name() == 'EN_LISTA_ESPERA' or i.estado.name() == 'SOLICITADA') and !e.yaEmpezo()}"
+                  th:action="@{/inscripcion/cancelarmia/{id}(id=${i.id})}" method="post" class="d-inline"
+                  th:attr="data-confirmar=${(i.estado.name() == 'SOLICITADA' ? '¿Cancelar tu solicitud para ' : '¿Darte de baja de ') + e.titulo + '?'}">
+              <button type="submit" class="btn btn-sm btn-danger mb-1"
+                      th:text="${i.estado.name() == 'SOLICITADA'} ? 'Cancelar solicitud' : 'Darme de baja'"></button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(listaInscripcion)}">
+          <td colspan="5" class="text-center">No tienes inscripciones.</td>
+        </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

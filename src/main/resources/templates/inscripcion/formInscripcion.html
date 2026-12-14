@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Nueva inscripcion')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Nueva inscripcion</h1>
+      <p>Solo se muestran los eventos con horario que todavia no empiezan.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <!-- Estudiante: inscripcion directa -->
+      <th:block th:if="${rolActual == 'ESTUDIANTE'}">
+        <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead><tr><th>Evento</th><th>Horario</th><th>Lugar</th><th></th></tr></thead>
+          <tbody>
+          <tr th:each="e : ${listaEvento}" th:classappend="${e.id == idEvento} ? 'table-primary'">
+            <td th:text="${e.titulo}"></td>
+            <td th:text="${e.tieneHorario() ? #temporals.format(e.fechaInicio, 'dd/MM/yyyy') + ' al ' + #temporals.format(e.fechaFin, 'dd/MM/yyyy') + ', ' + e.horaInicio + ' a ' + e.horaFin : 'Sin horario'}"></td>
+            <td th:text="${e.espacio != null ? e.espacio.nombre : ''}"></td>
+            <td class="text-end">
+              <span th:if="${registrados.contains(e.id)}" class="badge bg-secondary">Ya estas registrado</span>
+              <form th:unless="${registrados.contains(e.id)}" th:action="@{/inscripcion/guardar}" method="post">
+                <input type="hidden" name="idEvento" th:value="${e.id}">
+                <button type="submit" class="btn btn-sm btn-success">Inscribirme</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(listaEvento)}"><td colspan="4" class="text-center">No hay eventos abiertos.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <a th:href="@{/inscripcion/mias}" class="btn btn-secondary">Mis inscripciones</a>
+      </th:block>
+
+      <!-- Personal: elegir evento y participante -->
+      <th:block th:if="${rolActual != 'ESTUDIANTE'}">
+        <!-- Se llego desde el panel de un participante: solo falta el evento -->
+        <th:block th:if="${participante != null}">
+          <h4 th:text="${'Participante: ' + participante.nombre + ' (' + participante.matricula + ')'}"></h4>
+          <form th:action="@{/inscripcion/guardar}" method="post" class="row g-2">
+            <input type="hidden" name="idEstudiante" th:value="${participante.id}">
+            <input type="hidden" name="volver" value="participante">
+            <div class="col-md-8">
+              <select name="idEvento" class="form-select" required>
+                <option value="">-- Selecciona un evento --</option>
+                <option th:each="e : ${listaEvento}" th:value="${e.id}" th:text="${e.titulo}"></option>
+              </select>
+            </div>
+            <div class="col-auto"><button type="submit" class="btn btn-success">Inscribir</button></div>
+            <div class="col-auto"><a th:href="@{/participante/panel/{id}(id=${participante.id})}" class="btn btn-secondary">Cancelar</a></div>
+          </form>
+        </th:block>
+
+        <th:block th:if="${participante == null}">
+          <form th:action="@{/inscripcion/crear}" method="get" class="row g-2 mb-3">
+            <div class="col-md-5">
+              <label class="form-label">Evento</label>
+              <input type="hidden" name="idEvento" th:if="${evento != null}" th:value="${evento.id}">
+              <input type="text" class="form-control" th:if="${evento != null}" th:value="${evento.titulo}" readonly>
+              <select name="idEvento" class="form-select" required th:if="${evento == null}">
+                <option value="">-- Selecciona un evento --</option>
+                <option th:each="e : ${listaEvento}" th:value="${e.id}" th:text="${e.titulo}"></option>
+              </select>
+            </div>
+            <div class="col-md-5">
+              <label class="form-label">Participante</label>
+              <input type="search" name="q" class="form-control" required placeholder="Nombre, apellido o numero de control" th:value="${q}">
+            </div>
+            <div class="col-md-2 d-flex align-items-end"><button type="submit" class="btn btn-primary w-100">Buscar</button></div>
+          </form>
+
+          <table class="table table-striped align-middle" th:if="${resultados != null}">
+            <thead><tr><th>Participante</th><th>Control / RFC</th><th>Tipo</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${resultados}">
+              <td th:text="${p.nombre}"></td>
+              <td th:text="${p.matricula}"></td>
+              <td th:text="${p.usuario != null ? p.usuario.rol : 'SIN CUENTA'}"></td>
+              <td class="text-end">
+                <span th:if="${registrados.contains(p.id)}" class="badge bg-secondary">Ya esta registrado</span>
+                <form th:unless="${registrados.contains(p.id)}" th:action="@{/inscripcion/guardar}" method="post">
+                  <input type="hidden" name="idEvento" th:value="${idEvento}">
+                  <input type="hidden" name="idEstudiante" th:value="${p.id}">
+                  <input type="hidden" name="volver" value="evento">
+                  <button type="submit" class="btn btn-sm btn-success">Inscribir</button>
+                </form>
+              </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(resultados)}"><td colspan="4" class="text-center">No hay coincidencias con tu busqueda.</td></tr>
+            </tbody>
+          </table>
+          <a th:href="${evento != null ? '/inscripcion/evento/' + evento.id : '/inscripcion/listar'}" class="btn btn-secondary">Volver</a>
+        </th:block>
+      </th:block>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

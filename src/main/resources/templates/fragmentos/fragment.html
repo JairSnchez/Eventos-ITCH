@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Barra lateral izquierda. Muestra TODAS las secciones y opciones a cualquier usuario;
+     los permisos por rol se validan en el servidor: si no tienes el rol, la pagina dice "No tienes el rol requerido". -->
+<header th:fragment="header" id="header" class="header barra-lateral">
+  <style>
+    /* Barra lateral fija a la izquierda; el contenido de la pagina se corre para no quedar debajo */
+    .barra-lateral {
+      position: fixed !important;
+      top: 0; left: 0; bottom: 0;
+      width: 250px;
+      z-index: 1040;
+      display: flex !important;
+      flex-direction: column;
+      align-items: stretch;
+      overflow-y: auto;
+      padding: 1rem .75rem;
+      background: #0b0b0b !important;
+      border: 0 !important;
+      box-shadow: 2px 0 8px rgba(0, 0, 0, .25);
+    }
+    .barra-lateral .barra-logo { display: block; margin: .25rem .5rem 1rem; text-decoration: none; }
+    /* El menu de escritorio del tema recorta su contenido: aqui se deja crecer y se desplaza la barra completa */
+    .barra-lateral .navmenu {
+      display: block !important; flex: none !important; overflow: visible !important;
+      min-width: 0; padding: 0; margin: 0;
+    }
+    .barra-lateral .barra-logo .sitename { font-size: 1.6rem; margin: 0; }
+    .barra-lateral .barra-titulo {
+      color: #8a8a8a; font-size: .72rem; font-weight: 600; text-transform: uppercase;
+      letter-spacing: .06em; margin: .9rem .6rem .3rem;
+    }
+    .barra-lateral .barra-enlace {
+      display: block; color: #e6e6e6; padding: .35rem .6rem; border-radius: 6px;
+      text-decoration: none; font-size: .95rem; font-family: "Roboto", sans-serif;
+    }
+    .barra-lateral .barra-enlace:hover,
+    .barra-lateral .barra-enlace:focus { background: rgba(13, 110, 253, .25); color: #fff; }
+    .barra-lateral .barra-cuenta { display: flex; align-items: center; gap: .5rem; padding: .35rem .6rem; color: #e6e6e6; }
+    .barra-lateral .barra-cuenta small { color: #9ab3d6; }
+    .barra-lateral .barra-salir { padding: .5rem .6rem 0; }
+    .barra-lateral .barra-salir .btn { width: 100%; }
+    .barra-lateral .mobile-nav-toggle { display: none !important; }
+
+    body.page { padding-left: 250px; }
+    @media (max-width: 991.98px) {
+      .barra-lateral { position: static !important; width: auto; bottom: auto; box-shadow: none; }
+      body.page { padding-left: 0; }
+    }
+  </style>
+
+  <a th:href="@{/}" class="logo barra-logo">
+    <h1 class="sitename"><span>Eventos</span>Jaguar</h1>
+  </a>
+
+  <!-- Usuario conectado: foto, nombre y rol, justo debajo del logo -->
+  <a th:if="${sesionIniciada}" class="barra-enlace barra-cuenta mb-2" th:href="@{/cambiar-password}" title="Cambiar contraseña">
+    <img th:src="@{/imagenes/{f}(f=${fotoUsuario})}" alt="" class="rounded-circle" width="36" height="36" style="object-fit: cover;">
+    <span class="d-inline-block lh-sm">
+      <span class="d-block text-truncate" style="max-width: 160px;" th:text="${nombreUsuario}" th:title="${nombreUsuario}"></span>
+      <small class="d-block" th:text="${rolActual}"></small>
+    </span>
+  </a>
+
+  <nav id="navmenu" class="navmenu">
+
+    <div class="barra-titulo">Eventos</div>
+    <a class="barra-enlace" th:href="@{/}">Eventos presentes y futuros</a>
+    <a class="barra-enlace" th:href="@{/clima/eventos}">Alertas de clima</a>
+
+    <div class="barra-titulo">Mi espacio</div>
+    <a class="barra-enlace" th:href="@{/inscripcion/mias}">Mis inscripciones y QR</a>
+    <a class="barra-enlace" th:href="@{/asistencia/mias}">Mis asistencias</a>
+    <a class="barra-enlace" th:href="@{/constancia/mias}">Mis constancias</a>
+    <a class="barra-enlace" th:href="@{/notificacion/listar}" title="Notificaciones sin leer">
+      <i class="bi bi-bell"></i> Notificaciones
+      <span th:if="${sesionIniciada and notificacionesPendientes > 0}" class="badge bg-danger rounded-pill ms-1"
+            th:text="${notificacionesPendientes}">0</span>
+    </a>
+    <a class="barra-enlace" th:href="@{/docente/estudiantes}">Asistencia de alumnos</a>
+    <a class="barra-enlace" th:href="@{/solicitudorganizador/nueva}">Quiero ser organizador</a>
+
+    <div class="barra-titulo">Organizacion</div>
+    <a class="barra-enlace" th:href="@{/evento/listarevento}">Eventos</a>
+    <a class="barra-enlace" th:href="@{/agenda/listaragenda}">Agenda</a>
+    <a class="barra-enlace" th:href="@{/inscripcion/listar}">Inscripciones</a>
+    <a class="barra-enlace" th:href="@{/solicitud/listar}">Solicitudes de inscripcion</a>
+    <a class="barra-enlace" th:href="@{/participante/listar}">Participantes</a>
+    <a class="barra-enlace" th:href="@{/asistencia/listar}">Asistencia</a>
+    <a class="barra-enlace" th:href="@{/constancia/listar}">Constancias</a>
+    <a class="barra-enlace" th:href="@{/reporte/vista-previa}">Reportes</a>
+
+    <div class="barra-titulo">Administracion</div>
+    <a class="barra-enlace" th:href="@{/usuario/listar}">Usuarios</a>
+    <a class="barra-enlace" th:href="@{/solicitudorganizador/listar}">Solicitudes de organizador</a>
+    <a class="barra-enlace" th:href="@{/categoria/listarcategoria}">Categorias</a>
+    <a class="barra-enlace" th:href="@{/espacio/listarespacio}">Espacios</a>
+    <div class="barra-salir" th:if="${sesionIniciada}">
+      <form th:action="@{/logout}" method="post">
+        <button type="submit" class="btn btn-sm btn-outline-light">Salir</button>
+      </form>
+    </div>
+
+  </nav>
+</header>
+
+<footer th:fragment="footer" id="footer" class="footer dark-background">
+
+  <div class="container copyright text-center mt-4">
+    <p>&copy; <span>Copyright</span> <strong class="px-1 sitename">Agenda de Eventos ITCH</strong> <span>Todos los derechos reservados</span></p>
+    <p class="mb-0">Jair Sánchez García&middot; Temas Selectos de Programacion Web</p>
+    <div class="credits">
+      <!-- All the links in the footer should remain intact. -->
+      <!-- You can delete the links only if you've purchased the pro version. -->
+      <!-- Licensing information: https://bootstrapmade.com/license/ -->
+      Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a>
+    </div>
+  </div>
+
+</footer>
+
+</body>
+</html>

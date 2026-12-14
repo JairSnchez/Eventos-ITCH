@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Solicitar inscripcion')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Solicitar inscripcion</h1>
+      <p>Tu solicitud no aparta lugar: el organizador debe aceptarla.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead><tr><th>Evento</th><th>Horario</th><th>Lugar</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="e : ${listaEvento}">
+          <td th:text="${e.titulo}"></td>
+          <td th:text="${e.tieneHorario() ? #temporals.format(e.fechaInicio, 'dd/MM/yyyy') + ' al ' + #temporals.format(e.fechaFin, 'dd/MM/yyyy') + ', ' + e.horaInicio + ' a ' + e.horaFin : 'Sin horario'}"></td>
+          <td th:text="${e.espacio != null ? e.espacio.nombre : ''}"></td>
+          <td class="text-end">
+            <th:block th:if="${misEstados.containsKey(e.id)}">
+              <th:block th:replace="~{fragmentos/badges :: inscripcion(${misEstados[e.id]}, ${null})}"></th:block>
+            </th:block>
+            <form th:unless="${misEstados.containsKey(e.id)}" th:action="@{/solicitud/enviar}" method="post">
+              <input type="hidden" name="idEvento" th:value="${e.id}">
+              <button type="submit" class="btn btn-sm btn-primary">Solicitar</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(listaEvento)}"><td colspan="4" class="text-center">No hay eventos abiertos.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <a th:href="@{/inscripcion/mias}" class="btn btn-secondary">Mis inscripciones</a>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

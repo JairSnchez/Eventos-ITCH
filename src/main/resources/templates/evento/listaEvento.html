@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Eventos - Agenda de Eventos ITCH</title>
+
+  <link th:href="@{/assets/img/favicon.png}" rel="icon">
+  <link th:href="@{/assets/img/apple-touch-icon.png}" rel="apple-touch-icon">
+
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+  <link th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}" rel="stylesheet">
+  <link th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.css}" rel="stylesheet">
+  <link th:href="@{/assets/vendor/aos/aos.css}" rel="stylesheet">
+  <link th:href="@{/assets/vendor/swiper/swiper-bundle.min.css}" rel="stylesheet">
+  <link th:href="@{/assets/vendor/glightbox/css/glightbox.min.css}" rel="stylesheet">
+
+  <link th:href="@{/assets/css/main.css}" rel="stylesheet">
+  <style>
+    .tarjeta-evento { overflow: hidden; height: 100%; }
+    .tarjeta-evento .foto-lugar { width: 100%; height: 180px; object-fit: cover; background: #e9ecef; }
+    .tarjeta-evento .franja { height: 6px; }
+    .tarjeta-evento .descripcion {
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .tarjeta-evento dt { font-weight: 600; }
+    .tarjeta-evento dd { margin-bottom: .4rem; }
+  </style>
+</head>
+
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Eventos</h1>
+      <p>Busca por nombre, id o lugar donde se realiza.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" data-aos="fade-up">
+      <div th:if="${msg}" class="alert alert-info" role="alert" th:text="${msg}"></div>
+
+      <div class="row mb-4 g-2">
+        <div class="col-md-8">
+          <form th:action="@{/evento/buscar}" method="get" data-todos="/evento/listarevento" class="d-flex">
+            <select name="tipo" class="form-select me-2" style="max-width: 250px;">
+              <option value="nombre" th:selected="${tipo == 'nombre' or tipo == null}">Por nombre</option>
+              <option value="id" th:selected="${tipo == 'id'}">Por ID</option>
+              <option value="lugar" th:selected="${tipo == 'lugar'}">Por lugar (principal o agendado)</option>
+            </select>
+            <input type="text" name="criterio" class="form-control me-2" placeholder="Buscar..." th:value="${criterio}">
+            <button type="submit" class="btn btn-primary">Buscar</button>
+          </form>
+        </div>
+        <div class="col-md-4 text-md-end">
+          <a th:href="@{/evento/creareventos}" class="btn btn-success">Nuevo Evento</a>
+        </div>
+      </div>
+
+      <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+        <div class="col" th:each="evt : ${listaEvento}">
+          <article class="card tarjeta-evento shadow-sm">
+            <img class="foto-lugar"
+                 th:src="@{/imagenes/{img}(img=${evt.espacio != null and evt.espacio.fotoLugar != null ? evt.espacio.fotoLugar : 'noImagen.jpg'})}"
+                 th:alt="${'Foto de ' + (evt.espacio != null ? evt.espacio.nombre : 'sin lugar asignado')}">
+            <div class="franja"
+                 th:style="'background:' + ${evt.categoria != null and evt.categoria.colorIdentificador != null ? evt.categoria.colorIdentificador : '#6c757d'}"></div>
+
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="text-muted small">ID <span th:text="${evt.id}"></span></span>
+                <span>
+                  <th:block th:replace="~{fragmentos/badges :: evento(${evt.estado})}"></th:block>
+                  <span class="badge bg-warning text-dark" title="Todavia no tiene fecha ni hora"
+                        th:if="${!evt.tieneHorario() and evt.estado.name() != 'CANCELADO' and evt.estado.name() != 'FINALIZADO'}">SIN HORARIO</span>
+                </span>
+              </div>
+
+              <h5 class="card-title mb-1" th:text="${evt.titulo}"></h5>
+              <p class="text-muted small mb-2" th:if="${evt.categoria != null}">
+                <span class="badge" th:style="'background:' + ${evt.categoria.colorIdentificador}" th:text="${evt.categoria.nombre}"></span>
+              </p>
+              <p class="card-text descripcion small" th:text="${evt.descripcion}"></p>
+
+              <dl class="small mb-3">
+                <dt>Horario</dt>
+                <dd th:text="${horarios[evt.id]}"></dd>
+                <dt>Lugar</dt>
+                <dd>
+                  <span th:text="${evt.espacio != null ? evt.espacio.nombre : 'Sin lugar'}"></span>
+                  <span class="badge bg-success ms-1" th:if="${evt.esAlAireLibre}">Al aire libre</span>
+                </dd>
+                <dt>Organizador</dt>
+                <dd th:text="${evt.organizadorUsuario != null ? evt.organizadorUsuario.nombreCompleto : 'Sin organizador'}"></dd>
+                <dt>Cupo y asistencia mínima</dt>
+                <dd th:text="${evt.cupoMaximo + ' lugares · ' + evt.porcentajeAsistencia + '% de asistencia mínima'}"></dd>
+              </dl>
+
+              <div class="mt-auto">
+                <a th:href="@{/evento/detalle/{id}(id=${evt.id})}" class="btn btn-sm btn-info mb-1">Ver detalle</a>
+                <a th:href="@{/inscripcion/evento/{id}(id=${evt.id})}" class="btn btn-sm btn-primary mb-1">Inscripciones</a>
+                <a th:href="@{/evento/editarevento/{id}(id=${evt.id})}" class="btn btn-sm btn-warning mb-1">Editar</a>
+                <form th:action="@{/evento/eliminar/{id}(id=${evt.id})}" method="post" class="d-inline"
+                      th:attr="data-confirmar=${'¿Eliminar el evento ' + evt.titulo + '?'}">
+                  <button type="submit" class="btn btn-sm btn-danger mb-1">Eliminar</button>
+                </form>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div th:if="${#lists.isEmpty(listaEvento)}" class="text-center text-muted py-5"
+           th:text="${criterio != null and criterio != '' ? 'No hay coincidencias con tu busqueda' : 'No hay eventos registrados.'}"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+
+<a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+<div id="preloader"></div>
+
+<script th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/assets/vendor/php-email-form/validate.js}"></script>
+<script th:src="@{/assets/vendor/aos/aos.js}"></script>
+<script th:src="@{/assets/vendor/purecounter/purecounter_vanilla.js}"></script>
+<script th:src="@{/assets/vendor/swiper/swiper-bundle.min.js}"></script>
+<script th:src="@{/assets/vendor/glightbox/js/glightbox.min.js}"></script>
+<script th:src="@{/assets/vendor/imagesloaded/imagesloaded.pkgd.min.js}"></script>
+<script th:src="@{/assets/vendor/isotope-layout/isotope.pkgd.min.js}"></script>
+<script th:src="@{/assets/js/main.js}"></script>
+</body>
+</html>

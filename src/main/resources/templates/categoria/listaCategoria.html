@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Categorias - Agenda de Eventos ITCH</title>
+
+  <link th:href="@{/assets/img/favicon.png}" rel="icon">
+  <link th:href="@{/assets/img/apple-touch-icon.png}" rel="apple-touch-icon">
+
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+
+  <link th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}" rel="stylesheet">
+  <link th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.css}" rel="stylesheet">
+  <link th:href="@{/assets/vendor/aos/aos.css}" rel="stylesheet">
+  <link th:href="@{/assets/vendor/swiper/swiper-bundle.min.css}" rel="stylesheet">
+  <link th:href="@{/assets/vendor/glightbox/css/glightbox.min.css}" rel="stylesheet">
+
+  <link th:href="@{/assets/css/main.css}" rel="stylesheet">
+</head>
+
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Categorias</h1>
+      <p>Catalogo de categorias de eventos.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" data-aos="fade-up">
+      <div th:if="${msg}" class="alert alert-info" role="alert" th:text="${msg}"></div>
+
+      <div class="row mb-4 g-2">
+        <div class="col-md-6">
+          <form th:action="@{/categoria/buscar}" method="get" data-todos="/categoria/listarcategoria" class="d-flex">
+            <input type="text" name="criterio" class="form-control me-2" placeholder="Buscar por id o nombre" th:value="${criterio}">
+            <button type="submit" class="btn btn-primary">Buscar</button>
+          </form>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <a th:href="@{/categoria/crearcategoria}" class="btn btn-success">Nueva Categoria</a>
+        </div>
+      </div>
+
+      <table class="table table-striped align-middle">
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Color</th>
+          <th>Nombre</th>
+          <th>Descripcion</th>
+          <th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="cat : ${listaCategoria}">
+          <td th:text="${cat.id}"></td>
+          <td>
+            <span th:style="'display:inline-block;width:20px;height:20px;border-radius:4px;background-color:' + ${cat.colorIdentificador != null ? cat.colorIdentificador : '#cccccc'} + ';border:1px solid #999;'"></span>
+          </td>
+          <td th:text="${cat.nombre}"></td>
+          <td th:text="${cat.descripcion}"></td>
+          <td>
+            <a th:href="@{/categoria/detalle/{id}(id=${cat.id})}" class="btn btn-sm btn-info">Ver detalle</a>
+            <a th:href="@{/categoria/editarcategoria/{id}(id=${cat.id})}" class="btn btn-sm btn-warning">Editar</a>
+            <form th:action="@{/categoria/eliminar/{id}(id=${cat.id})}" method="post" class="d-inline"
+                  data-confirmar="¿Eliminar esta categoria?">
+              <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(listaCategoria)}">
+          <td colspan="5" class="text-center" th:text="${criterio != null and criterio != '' ? 'No hay coincidencias con tu búsqueda' : 'No hay categorias registradas.'}"></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+
+<a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+<div id="preloader"></div>
+
+<script th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/assets/vendor/php-email-form/validate.js}"></script>
+<script th:src="@{/assets/vendor/aos/aos.js}"></script>
+<script th:src="@{/assets/vendor/purecounter/purecounter_vanilla.js}"></script>
+<script th:src="@{/assets/vendor/swiper/swiper-bundle.min.js}"></script>
+<script th:src="@{/assets/vendor/glightbox/js/glightbox.min.js}"></script>
+<script th:src="@{/assets/vendor/imagesloaded/imagesloaded.pkgd.min.js}"></script>
+<script th:src="@{/assets/vendor/isotope-layout/isotope.pkgd.min.js}"></script>
+<script th:src="@{/assets/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Constancias')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1><span th:text="${misConstancias} ? 'Mis constancias' : 'Constancias'">Constancias</span></h1>
+      <p th:unless="${misConstancias}">Se generan desde el detalle de un evento FINALIZADO.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <form th:action="@{/constancia/listar}" method="get" data-todos="/constancia/listar" class="row g-2 mb-3" th:unless="${misConstancias}">
+        <div class="col-md-8">
+          <input type="search" name="q" class="form-control" placeholder="Buscar por folio, participante o evento" th:value="${q}">
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-primary">Buscar</button></div>
+        <div class="col-auto"><a th:href="@{/constancia/listar}" class="btn btn-outline-secondary">Limpiar</a></div>
+      </form>
+      <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead><tr><th>Folio</th><th>Participante</th><th>Evento</th><th>Emision</th><th>Plantilla</th><th>PDF</th></tr></thead>
+        <tbody>
+        <tr th:each="c : ${listaConstancia}">
+          <td th:text="${c.folioUnico}"></td>
+          <td th:text="${c.estudiante.nombre}"></td>
+          <td th:text="${c.evento.titulo}"></td>
+          <td th:text="${#temporals.format(c.fechaEmision, 'dd/MM/yyyy')}"></td>
+          <td th:text="${c.plantillaUsada}"></td>
+          <td><a th:href="@{/constancia/vista/{id}(id=${c.id})}" class="btn btn-sm btn-info">Vista previa</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(listaConstancia)}">
+          <td colspan="6" class="text-center" th:text="${q != null and q != '' ? 'No hay coincidencias con tu busqueda' : 'No hay constancias generadas.'}"></td>
+        </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

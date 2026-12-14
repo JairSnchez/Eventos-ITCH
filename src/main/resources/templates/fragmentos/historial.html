@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Asistencias de un participante, por evento -->
+<th:block th:fragment="historial(filas)">
+  <div th:each="f : ${filas}" class="card p-3 mb-4" th:with="e=${f.evento()}">
+    <h4 class="mb-1" th:text="${e.titulo}"></h4>
+    <div th:text="${e.tieneHorario() ? #temporals.format(e.fechaInicio, 'dd/MM/yyyy') + ' al ' + #temporals.format(e.fechaFin, 'dd/MM/yyyy') : 'Sin horario'}"></div>
+    <div class="mb-2">
+      <th:block th:replace="~{fragmentos/badges :: evento(${e.estado})}"></th:block>
+      <span th:text="${'Dias asistidos: ' + f.asistidos() + ' de ' + #lists.size(f.dias()) + ' · Minimo: ' + f.minimo()}"></span>
+      <span th:if="${f.cumple()}" class="badge bg-success">Cumple</span>
+      <span th:unless="${f.cumple()}" class="badge bg-secondary">Aun no cumple</span>
+    </div>
+    <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead><tr><th>Dia</th><th>Hora</th><th>Metodo</th><th>Asistio</th></tr></thead>
+      <tbody>
+      <tr th:each="a : ${f.entradas()}">
+        <td th:text="${#temporals.format(a.fechaHoraEntrada, 'dd/MM/yyyy')}"></td>
+        <td th:text="${#temporals.format(a.fechaHoraEntrada, 'HH:mm')}"></td>
+        <td th:text="${a.metodoValidacion}"></td>
+        <td th:text="${a.asistio ? 'Si' : 'No'}"></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(f.entradas())}"><td colspan="4" class="text-muted">Sin entradas registradas.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</th:block>
+</body>
+</html>

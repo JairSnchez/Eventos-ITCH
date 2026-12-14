@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Vista previa de constancia')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Vista previa de constancia</h1>
+      <p th:text="${c.folioUnico + ' - ' + c.estudiante.nombre}"></p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <div class="ratio ratio-4x3 mb-3">
+        <iframe th:src="@{/constancia/descargar/{id}(id=${c.id})}" title="Constancia en PDF"></iframe>
+      </div>
+      <div class="d-flex gap-2">
+        <a th:href="@{/constancia/descargar/{id}(id=${c.id},adjunto=true)}" class="btn btn-primary">Descargar</a>
+        <a th:href="@{${rolActual == 'ADMINISTRADOR' or rolActual == 'ORGANIZADOR' ? '/constancia/listar' : '/constancia/mias'}}" class="btn btn-secondary">Regresar</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

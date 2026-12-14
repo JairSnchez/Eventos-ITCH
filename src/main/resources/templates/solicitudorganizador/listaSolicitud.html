@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Solicitudes de organizador')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Solicitudes para ser organizador</h1>
+      <p>Acepta o rechaza las cuentas que quieren ser organizadores.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <table class="table table-striped align-middle">
+        <thead>
+        <tr>
+          <th>ID</th><th>Solicitante</th><th>Rol actual</th><th>Motivo</th><th>Fecha</th><th>Estado</th><th>Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="s : ${listaSolicitud}">
+          <td th:text="${s.id}"></td>
+          <td th:text="${s.usuario.nombreCompleto}"></td>
+          <td th:text="${s.usuario.rol}"></td>
+          <td th:text="${s.motivo}"></td>
+          <td th:text="${#temporals.format(s.fechaSolicitud, 'dd/MM/yyyy HH:mm')}"></td>
+          <td>
+            <span th:switch="${s.estado.name()}">
+              <span th:case="'PENDIENTE'" class="badge bg-warning text-dark">PENDIENTE</span>
+              <span th:case="'APROBADA'" class="badge bg-success">APROBADA</span>
+              <span th:case="'RECHAZADA'" class="badge bg-danger">RECHAZADA</span>
+            </span>
+          </td>
+          <td>
+            <div th:if="${s.estado.name() == 'PENDIENTE'}" class="d-flex gap-2">
+              <form th:action="@{/solicitudorganizador/aceptar/{id}(id=${s.id})}" method="post">
+                <button type="submit" class="btn btn-sm btn-success">Aceptar</button>
+              </form>
+              <form th:action="@{/solicitudorganizador/rechazar/{id}(id=${s.id})}" method="post">
+                <button type="submit" class="btn btn-sm btn-danger">Rechazar</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(listaSolicitud)}">
+          <td colspan="7" class="text-center">No hay solicitudes.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

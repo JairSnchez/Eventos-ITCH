@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Clima de eventos')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Clima de eventos al aire libre</h1>
+      <p>Hay riesgo con lluvia de 60% o mas, o viento de 40 km/h o mas. El sistema nunca cancela por su cuenta.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <a th:if="${rolActual == 'ADMINISTRADOR' or rolActual == 'ORGANIZADOR'}" th:href="@{/clima}" class="btn btn-secondary btn-sm mb-3">Consultar un lugar</a>
+      <p th:if="${#lists.isEmpty(eventos)}" class="text-center">No hay eventos al aire libre proximos.</p>
+
+      <div class="card mb-4" th:each="ev : ${eventos}" th:classappend="${riesgos.get(ev.id)} ? 'border-danger'">
+        <div class="card-body">
+          <h4 class="mb-1" th:text="${ev.titulo}"></h4>
+          <p class="mb-2">
+            <span th:text="${#temporals.format(ev.fechaInicio, 'dd/MM/yyyy') + ' al ' + #temporals.format(ev.fechaFin, 'dd/MM/yyyy') + ', de ' + ev.horaInicio + ' a ' + ev.horaFin}"></span>
+            <th:block th:replace="~{fragmentos/badges :: evento(${ev.estado})}"></th:block>
+          </p>
+          <div th:if="${riesgos.get(ev.id)}" class="alert alert-danger py-2">Alerta: hay dias con riesgo meteorologico.</div>
+          <p th:if="${#lists.isEmpty(pronosticos.get(ev.id))}" class="text-muted">Sin consulta todavia (solo se pronostican los proximos 15 dias).</p>
+          <div class="table-responsive" th:unless="${#lists.isEmpty(pronosticos.get(ev.id))}">
+            <table class="table table-sm align-middle">
+              <thead><tr><th>Dia</th><th>Condicion</th><th>Temperatura maxima</th><th>Lluvia</th><th>Viento</th><th>Riesgo</th></tr></thead>
+              <tbody>
+              <tr th:each="p : ${pronosticos.get(ev.id)}" th:classappend="${p.riesgoMeteorologico} ? 'table-danger'">
+                <td th:text="${#temporals.format(p.fechaPronostico, 'dd/MM/yyyy')}"></td>
+                <td th:text="${p.condicionClimatica}"></td>
+                <td th:text="${p.temperaturaMaxima != null ? #numbers.formatDecimal(p.temperaturaMaxima, 1, 1) + ' °C' : '-'}"></td>
+                <td th:text="${p.probabilidadLluvia != null ? p.probabilidadLluvia + '%' : '-'}"></td>
+                <td th:text="${p.velocidadVientoMaxima != null ? #numbers.formatDecimal(p.velocidadVientoMaxima, 1, 1) + ' km/h' : '-'}"></td>
+                <td th:text="${p.riesgoMeteorologico} ? 'Si' : 'No'"></td>
+              </tr>
+              </tbody>
+            </table>
+            <small class="text-muted" th:text="${'Consultado el ' + #temporals.format(pronosticos.get(ev.id)[0].fechaConsulta, 'dd/MM/yyyy HH:mm')}"></small>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mt-3" th:if="${administra.get(ev.id)}">
+            <form th:action="@{/clima/eventos/consultar}" method="post">
+              <input type="hidden" name="idEvento" th:value="${ev.id}">
+              <button type="submit" class="btn btn-primary btn-sm">Consultar clima</button>
+            </form>
+            <form th:action="@{/clima/accion}" method="post">
+              <input type="hidden" name="idEvento" th:value="${ev.id}">
+              <button type="submit" name="accion" value="MANTENER" class="btn btn-success btn-sm">Mantener</button>
+            </form>
+            <th:block th:if="${agendas.containsKey(ev.id)}">
+              <a th:href="@{/agenda/editaragenda/{id}(id=${agendas.get(ev.id)})}" class="btn btn-warning btn-sm">Cambiar ubicacion</a>
+              <a th:href="@{/agenda/editaragenda/{id}(id=${agendas.get(ev.id)})}" class="btn btn-warning btn-sm">Reprogramar</a>
+            </th:block>
+            <form th:action="@{/clima/accion}" method="post"
+                  th:attr="data-confirmar=${'¿Cancelar el evento ' + ev.titulo + '? Se avisara a los registrados.'}">
+              <input type="hidden" name="idEvento" th:value="${ev.id}">
+              <input type="hidden" name="accion" value="CANCELAR">
+              <button type="submit" class="btn btn-danger btn-sm">Cancelar evento</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

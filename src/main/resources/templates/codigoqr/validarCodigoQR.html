@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Validar codigo QR')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Validar codigo QR</h1>
+      <p>Escanea el codigo o pega el token. Si es valido, se registra la asistencia.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <form th:action="@{/codigoqr/validar}" th:object="${validarQRForm}" method="post" novalidate class="row g-3">
+        <div class="col-md-8">
+          <label for="token" class="form-label">Codigo QR <span class="text-danger">*</span></label>
+          <input type="text" id="token" th:field="*{token}" class="form-control" maxlength="200" autofocus
+                 autocomplete="off" th:classappend="${#fields.hasErrors('token')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('token')}" th:errors="*{token}"></div>
+        </div>
+
+        <div class="col-12">
+          <button type="submit" class="btn btn-primary">Registrar entrada</button>
+          <a th:href="@{/codigoqr/listar}" class="btn btn-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

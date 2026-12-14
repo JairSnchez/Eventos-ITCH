@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Totales, tabla y grafica de barras de un reporte -->
+<th:block th:fragment="contenido(r)" th:with="tipo=${r.tipoReporte.name()}">
+  <div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-md-3"><div class="card p-3 h-100"><div class="text-muted">Personas distintas</div><div class="fs-2 fw-bold" th:text="${r.personasDistintas}"></div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3 h-100"><div class="text-muted">Asistencias</div><div class="fs-2 fw-bold" th:text="${r.totalAsistencias}"></div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3 h-100"><div class="text-muted">Inscritos</div><div class="fs-2 fw-bold" th:text="${r.totalInscritos}"></div></div></div>
+    <div class="col-6 col-md-3"><div class="card p-3 h-100"><div class="text-muted">Constancias</div><div class="fs-2 fw-bold" th:text="${r.totalConstancias}"></div></div></div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead>
+      <tr>
+        <th>Nombre</th>
+        <th th:if="${tipo == 'ASISTENCIA_POR_EVENTO'}">Fechas y organizador</th>
+        <th th:if="${tipo == 'PARTICIPACION_POR_CATEGORIA' or tipo == 'EVENTOS_POR_ESTADO'}">Eventos</th>
+        <th>Inscritos</th><th>Personas que asistieron</th><th>Asistencias registradas</th><th>Constancias</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="d : ${r.detalles}">
+        <td th:text="${d.nombre}"></td>
+        <td th:if="${tipo == 'ASISTENCIA_POR_EVENTO'}" th:text="${d.descripcion}"></td>
+        <td th:if="${tipo == 'PARTICIPACION_POR_CATEGORIA' or tipo == 'EVENTOS_POR_ESTADO'}" th:text="${d.eventos}"></td>
+        <td th:text="${d.inscritos}"></td>
+        <td th:text="${d.personas}"></td>
+        <td th:text="${d.asistencias}"></td>
+        <td th:text="${d.constancias}"></td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(r.detalles)}"><td colspan="7" class="text-center">No hay datos para este periodo.</td></tr>
+      </tbody>
+      <tfoot th:unless="${#lists.isEmpty(r.detalles)}">
+      <tr class="fw-bold">
+        <td>TOTAL</td>
+        <td th:if="${tipo == 'ASISTENCIA_POR_EVENTO'}"></td>
+        <td th:if="${tipo == 'PARTICIPACION_POR_CATEGORIA' or tipo == 'EVENTOS_POR_ESTADO'}" th:text="${r.totalEventos}"></td>
+        <td th:text="${r.totalInscritos}"></td>
+        <td th:text="${r.totalPersonas}"></td>
+        <td th:text="${r.totalAsistencias}"></td>
+        <td th:text="${r.totalConstancias}"></td>
+      </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="card p-3 mb-4" th:unless="${#lists.isEmpty(r.detalles)}" th:with="porEstado=${tipo == 'EVENTOS_POR_ESTADO'},max=${r.maximoGrafica}">
+    <h5 th:text="${porEstado} ? 'Numero de eventos por estado' : 'Personas y asistencias'"></h5>
+    <div class="d-flex gap-3 small mb-3" th:unless="${porEstado}">
+      <span><span class="d-inline-block me-1" style="width:12px;height:12px;background:#036dda;"></span>Personas</span>
+      <span><span class="d-inline-block me-1" style="width:12px;height:12px;background:#eb6834;"></span>Asistencias</span>
+    </div>
+    <div class="row g-2 mb-2 align-items-center" th:each="d : ${r.detalles}">
+      <div class="col-md-3 small text-truncate" th:text="${d.nombre}" th:title="${d.nombre}"></div>
+      <div class="col-md-9">
+        <div class="d-flex align-items-center gap-2" th:with="v=${porEstado ? d.eventos : d.personas}"
+             th:title="${d.nombre + ': ' + v + (porEstado ? ' eventos' : ' personas')}">
+          <div th:style="'height:12px;background:#036dda;border-radius:0 4px 4px 0;width:' + ${v * 90 / max} + '%'"></div>
+          <small th:text="${v}"></small>
+        </div>
+        <div class="d-flex align-items-center gap-2 mt-1" th:unless="${porEstado}" th:title="${d.nombre + ': ' + d.asistencias + ' asistencias'}">
+          <div th:style="'height:12px;background:#eb6834;border-radius:0 4px 4px 0;width:' + ${d.asistencias * 90 / max} + '%'"></div>
+          <small th:text="${d.asistencias}"></small>
+        </div>
+      </div>
+    </div>
+  </div>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Cabecera HTML comun para las pantallas de Inscripciones, Asistencia, QR, Constancias y Notificaciones.
+     Uso: <head th:replace="~{fragmentos/layout :: head('Titulo')}"></head> -->
+<head th:fragment="head(titulo)">
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title th:text="${titulo} + ' - Agenda de Eventos ITCH'">Agenda de Eventos ITCH</title>
+
+  <link th:href="@{/assets/img/favicon.png}" rel="icon">
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link th:href="@{/assets/vendor/bootstrap/css/bootstrap.min.css}" rel="stylesheet">
+  <link th:href="@{/assets/vendor/bootstrap-icons/bootstrap-icons.css}" rel="stylesheet">
+  <link th:href="@{/assets/vendor/aos/aos.css}" rel="stylesheet">
+  <link th:href="@{/assets/css/main.css}" rel="stylesheet">
+</head>
+
+<!-- Scripts comunes al final de la pagina. Uso: <th:block th:replace="~{fragmentos/layout :: scripts}"></th:block> -->
+<th:block th:fragment="scripts">
+  <script th:src="@{/assets/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
+  <script th:src="@{/assets/vendor/aos/aos.js}"></script>
+  <script th:src="@{/assets/js/main.js}"></script>
+</th:block>
+
+</body>
+</html>

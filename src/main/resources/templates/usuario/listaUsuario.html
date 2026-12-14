@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Cuentas')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Cuentas de usuario</h1>
+      <p>Crea cuentas, cambia roles y da de baja. Solo el administrador ve esta pantalla.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+        <form th:action="@{/usuario/listar}" method="get" data-todos="/usuario/listar" class="d-flex gap-2">
+          <input type="text" name="q" class="form-control" placeholder="Nombre, apellidos o identificador" th:value="${q}">
+          <button type="submit" class="btn btn-primary">Buscar</button>
+        </form>
+        <a th:href="@{/usuario/nuevo}" class="btn btn-success">Nueva cuenta</a>
+      </div>
+      <p th:if="${q != null and !#strings.isEmpty(q)}">
+        Resultados de la busqueda: <strong th:text="${q}"></strong> · <a th:href="@{/usuario/listar}">Ver todos</a>
+      </p>
+
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead>
+          <tr>
+            <th>Foto</th>
+            <th>Nombre</th>
+            <th>Usuario</th>
+            <th>Tipo</th>
+            <th>Correo</th>
+            <th>Telefono</th>
+            <th>Ultimo acceso</th>
+            <th>Estatus</th>
+            <th>Acciones</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr th:each="u : ${listaUsuario}">
+            <td><img th:src="@{/imagenes/{f}(f=${u.fotografia})}" alt="" class="rounded-circle" width="40" height="40" style="object-fit: cover;"></td>
+            <td th:text="${u.nombreCompleto}"></td>
+            <td>
+              <span th:text="${u.username}"></span>
+              <small class="d-block text-muted"
+                     th:if="${estudiantePorUsuario[u.id] != null and estudiantePorUsuario[u.id].matricula != u.username}"
+                     th:text="${'Matricula: ' + estudiantePorUsuario[u.id].matricula}"></small>
+            </td>
+            <td><span class="badge bg-primary" th:text="${u.rol}"></span></td>
+            <td th:text="${u.correo}"></td>
+            <td th:text="${u.telefono}"></td>
+            <td th:text="${u.ultimoAcceso != null ? #temporals.format(u.ultimoAcceso, 'dd/MM/yyyy HH:mm') : 'Nunca'}"></td>
+            <td>
+              <span class="badge" th:classappend="${u.estatus == 1} ? 'bg-success' : 'bg-secondary'"
+                    th:text="${u.estatus == 1} ? 'Activo' : 'Baja'"></span>
+            </td>
+            <td>
+              <a th:href="@{/usuario/editar/{id}(id=${u.id})}" class="btn btn-sm btn-warning mb-1">Editar / cambiar rol</a>
+              <th:block th:if="${u.id != idPropio}">
+                <form th:action="@{/usuario/estatus/{id}(id=${u.id})}" method="post" class="d-inline"
+                      th:attr="data-confirmar=${u.estatus == 1 ? 'Dar de baja la cuenta de ' + u.nombreCompleto + '?' : null}">
+                  <button type="submit" class="btn btn-sm mb-1"
+                          th:classappend="${u.estatus == 1} ? 'btn-danger' : 'btn-success'"
+                          th:text="${u.estatus == 1} ? 'Dar de baja' : 'Activar'"></button>
+                </form>
+                <form th:action="@{/usuario/eliminar/{id}(id=${u.id})}" method="post" class="d-inline"
+                      data-confirmar="Eliminar esta cuenta? Solo se permite si no tiene historial.">
+                  <button type="submit" class="btn btn-sm btn-outline-dark mb-1">Eliminar</button>
+                </form>
+              </th:block>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(listaUsuario)}">
+            <td colspan="9" class="text-center">No hay cuentas que mostrar.</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

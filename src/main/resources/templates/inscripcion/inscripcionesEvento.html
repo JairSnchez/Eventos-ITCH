@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Inscripciones del evento')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Inscripciones del evento</h1>
+      
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <div class="card p-3">
+        <div class="d-flex flex-wrap justify-content-between gap-2 align-items-center">
+          <div>
+            <strong th:text="${evento.titulo}"></strong>
+            <th:block th:replace="~{fragmentos/badges :: evento(${evento.estado})}"></th:block>
+            <div class="text-muted" th:with="e=${evento}" th:text="${e.tieneHorario() ? #temporals.format(e.fechaInicio, 'dd/MM/yyyy') + ' al ' + #temporals.format(e.fechaFin, 'dd/MM/yyyy') + ', ' + e.horaInicio + ' a ' + e.horaFin : 'Sin horario'}"></div>
+            <div th:text="${'Lugares ocupados: ' + #lists.size(inscritos) + ' de ' + evento.cupoMaximo + ' · En espera: ' + #lists.size(espera) + ' · Solicitudes: ' + #lists.size(solicitudes)}"></div>
+          </div>
+          <div class="d-flex gap-2">
+            <a th:if="${acepta}" th:href="@{/inscripcion/crear(idEvento=${evento.id})}" class="btn btn-success">Inscribir participante</a>
+            <a th:href="@{/evento/detalle/{id}(id=${evento.id})}" class="btn btn-secondary">Volver al evento</a>
+          </div>
+        </div>
+      </div>
+      <h4 class="mt-4">Solicitudes por revisar <span class="badge bg-primary" th:text="${#lists.size(solicitudes)}"></span></h4>
+      <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead><tr><th>Participante</th><th>Control / RFC</th><th>Tipo</th><th>Fecha</th><th>Acciones</th></tr></thead>
+        <tbody>
+        <tr th:each="i, fila : ${solicitudes}">
+          <td th:text="${i.estudiante.nombre}"></td>
+          <td th:text="${i.estudiante.matricula}"></td>
+          <td th:text="${i.estudiante.usuario != null ? i.estudiante.usuario.rol : 'SIN CUENTA'}"></td>
+          <td th:text="${#temporals.format(i.fechaInscripcion, 'dd/MM/yyyy HH:mm')}"></td>
+          <td>
+            <form th:action="@{/inscripcion/aceptar/{id}(id=${i.id})}" method="post" class="d-inline">
+              <input type="hidden" name="volver" value="evento">
+              <button type="submit" class="btn btn-sm btn-success mb-1">Aceptar</button>
+            </form>
+            <form th:action="@{/inscripcion/rechazar/{id}(id=${i.id})}" method="post" class="d-inline"
+                  th:attr="data-confirmar=${'¿Rechazar la solicitud de ' + i.estudiante.nombre + '?'}">
+              <input type="hidden" name="volver" value="evento">
+              <button type="submit" class="btn btn-sm btn-danger mb-1">Rechazar</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(solicitudes)}"><td colspan="5" class="text-center text-muted">No hay solicitudes pendientes.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h4 class="mt-4">Inscritos <span class="badge bg-primary" th:text="${#lists.size(inscritos)}"></span></h4>
+      <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead><tr><th>#</th><th>Participante</th><th>Control / RFC</th><th>Tipo</th><th>Fecha</th><th>Acciones</th></tr></thead>
+        <tbody>
+        <tr th:each="i, fila : ${inscritos}">
+          <td th:text="${fila.count}"></td>
+          <td th:text="${i.estudiante.nombre}"></td>
+          <td th:text="${i.estudiante.matricula}"></td>
+          <td th:text="${i.estudiante.usuario != null ? i.estudiante.usuario.rol : 'SIN CUENTA'}"></td>
+          <td th:text="${#temporals.format(i.fechaInscripcion, 'dd/MM/yyyy HH:mm')}"></td>
+          <td>
+            <form th:if="${(i.estado.name() == 'INSCRITO' or i.estado.name() == 'EN_LISTA_ESPERA') and !i.evento.yaEmpezo()}"
+                  th:action="@{/inscripcion/cancelar/{id}(id=${i.id})}" method="post" class="d-inline"
+                  th:attr="data-confirmar=${'¿Dar de baja a ' + i.estudiante.nombre + '?'}">
+              <input type="hidden" name="volver" value="evento">
+              <button type="submit" class="btn btn-sm btn-danger mb-1">Dar de baja</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(inscritos)}"><td colspan="6" class="text-center text-muted">Todavia no hay inscritos.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h4 class="mt-4">Lista de espera <span class="badge bg-primary" th:text="${#lists.size(espera)}"></span></h4>
+      <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead><tr><th>Posicion</th><th>Participante</th><th>Control / RFC</th><th>Tipo</th><th>Fecha</th><th>Acciones</th></tr></thead>
+        <tbody>
+        <tr th:each="i, fila : ${espera}">
+          <td th:text="${fila.count}"></td>
+          <td th:text="${i.estudiante.nombre}"></td>
+          <td th:text="${i.estudiante.matricula}"></td>
+          <td th:text="${i.estudiante.usuario != null ? i.estudiante.usuario.rol : 'SIN CUENTA'}"></td>
+          <td th:text="${#temporals.format(i.fechaInscripcion, 'dd/MM/yyyy HH:mm')}"></td>
+          <td>
+            <form th:if="${(i.estado.name() == 'INSCRITO' or i.estado.name() == 'EN_LISTA_ESPERA') and !i.evento.yaEmpezo()}"
+                  th:action="@{/inscripcion/cancelar/{id}(id=${i.id})}" method="post" class="d-inline"
+                  th:attr="data-confirmar=${'¿Dar de baja a ' + i.estudiante.nombre + '?'}">
+              <input type="hidden" name="volver" value="evento">
+              <button type="submit" class="btn btn-sm btn-danger mb-1">Dar de baja</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(espera)}"><td colspan="6" class="text-center text-muted">No hay nadie en espera.</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <h4 class="mt-4">Cancelados, rechazados y sin cupo <span class="badge bg-primary" th:text="${#lists.size(otros)}"></span></h4>
+      <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead><tr><th>Participante</th><th>Control / RFC</th><th>Tipo</th><th>Fecha</th><th>Estado</th></tr></thead>
+        <tbody>
+        <tr th:each="i, fila : ${otros}">
+          <td th:text="${i.estudiante.nombre}"></td>
+          <td th:text="${i.estudiante.matricula}"></td>
+          <td th:text="${i.estudiante.usuario != null ? i.estudiante.usuario.rol : 'SIN CUENTA'}"></td>
+          <td th:text="${#temporals.format(i.fechaInscripcion, 'dd/MM/yyyy HH:mm')}"></td>
+          <td><th:block th:replace="~{fragmentos/badges :: inscripcion(${i.estado}, ${null})}"></th:block></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(otros)}"><td colspan="5" class="text-center text-muted">Ninguno.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

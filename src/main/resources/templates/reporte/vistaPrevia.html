@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Reportes')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Reportes</h1>
+      <p>Asistencia y participacion de los eventos dentro de un rango de fechas.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <div class="d-flex justify-content-end mb-3">
+        <a th:href="@{/reporte/listar}" class="btn btn-outline-primary">Reportes guardados</a>
+      </div>
+      <form th:action="@{/reporte/vista-previa}" method="get" class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label">Tipo de reporte</label>
+          <select name="tipo" class="form-select">
+            <option th:each="t : ${tipos}" th:value="${t.name()}" th:text="${t.etiqueta}" th:selected="${f.tipo() == t}"></option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Desde</label>
+          <input type="date" name="desde" class="form-control" th:value="${f.desde()}">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label">Hasta</label>
+          <input type="date" name="hasta" class="form-control" th:value="${f.hasta()}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Titulo del evento</label>
+          <input type="text" name="evento" class="form-control" th:value="${f.evento()}" placeholder="Todos">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Categoria</label>
+          <select name="categoria" class="form-select">
+            <option value="">Todas</option>
+            <option th:each="c : ${categorias}" th:value="${c.nombre}" th:text="${c.nombre}" th:selected="${f.categoria() == c.nombre}"></option>
+          </select>
+        </div>
+        <div class="col-md-4" th:if="${esAdmin}">
+          <label class="form-label">Organizador</label>
+          <select name="organizador" class="form-select">
+            <option value="">Todos</option>
+            <option th:each="o : ${organizadores}" th:value="${o.nombreCompleto}" th:text="${o.nombreCompleto}" th:selected="${f.organizador() == o.nombreCompleto}"></option>
+          </select>
+        </div>
+        <div class="col-12 d-flex gap-2">
+          <button type="submit" class="btn btn-primary">Buscar</button>
+          <a th:href="@{/reporte/vista-previa}" class="btn btn-outline-secondary">Limpiar</a>
+        </div>
+      </form>
+
+      <th:block th:if="${reporte != null}">
+        <p class="text-muted" th:text="${reporte.parametrosFiltro}"></p>
+        <th:block th:replace="~{fragmentos/reporte :: contenido(${reporte})}"></th:block>
+        <div class="d-flex gap-2">
+          <form th:action="@{/reporte/generar}" method="post">
+            <input type="hidden" name="tipo" th:value="${f.tipo().name()}">
+            <input type="hidden" name="desde" th:value="${f.desde()}">
+            <input type="hidden" name="hasta" th:value="${f.hasta()}">
+            <input type="hidden" name="evento" th:value="${f.evento()}">
+            <input type="hidden" name="categoria" th:value="${f.categoria()}">
+            <input type="hidden" name="organizador" th:value="${f.organizador()}">
+            <button type="submit" class="btn btn-success">Guardar reporte</button>
+          </form>
+          <a th:href="${'/reporte/vista-pdf' + consulta}" class="btn btn-info">Vista previa del PDF</a>
+        </div>
+      </th:block>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Iniciar sesion')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Iniciar sesion</h1>
+      <p>Ingresa con tu numero de control o RFC y tu contraseña.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" style="max-width: 460px;">
+      <div th:if="${param.error}" class="alert alert-danger" role="alert">Usuario o contraseña incorrectos (o la cuenta esta dada de baja).</div>
+      <div th:if="${param.logout}" class="alert alert-info" role="alert">Cerraste sesion correctamente.</div>
+      <div th:if="${param.cambiada}" class="alert alert-success" role="alert">Contraseña actualizada. Inicia sesion con la nueva.</div>
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+
+      <form th:action="@{/login}" method="post" class="card p-4">
+        <div class="mb-3">
+          <label for="username" class="form-label">Numero de control o RFC</label>
+          <input type="text" class="form-control text-uppercase" id="username" name="username" autocomplete="username" required>
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label">Contraseña</label>
+          <input type="password" class="form-control" id="password" name="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-success w-100">Iniciar sesion</button>
+        <p class="text-center mt-3 mb-1">
+          <a th:href="@{/registro}">Crear una cuenta (estudiantes e invitados)</a>
+        </p>
+        <p class="text-center mb-0">
+          <a th:href="@{/publico/eventos}">Ver los eventos sin iniciar sesion</a>
+        </p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

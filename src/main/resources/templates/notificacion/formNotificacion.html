@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Nueva notificacion')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Nueva notificacion</h1>
+      <p>Envia una alerta a un usuario del sistema.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <form th:action="@{/notificacion/guardar}" th:object="${notificacionForm}" method="post" novalidate class="row g-3">
+
+        <div class="col-md-6">
+          <label for="idUsuario" class="form-label">Usuario <span class="text-danger">*</span></label>
+          <select id="idUsuario" th:field="*{idUsuario}" class="form-select"
+                  th:classappend="${#fields.hasErrors('idUsuario')} ? 'is-invalid'">
+            <option value="">-- Selecciona un usuario --</option>
+            <option th:each="u : ${listaUsuario}" th:value="${u.id}" th:text="${u.nombre}"></option>
+          </select>
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('idUsuario')}" th:errors="*{idUsuario}"></div>
+        </div>
+
+        <div class="col-md-6">
+          <label for="tipo" class="form-label">Tipo <span class="text-danger">*</span></label>
+          <select id="tipo" th:field="*{tipo}" class="form-select"
+                  th:classappend="${#fields.hasErrors('tipo')} ? 'is-invalid'">
+            <option value="">-- Selecciona un tipo --</option>
+            <option th:each="t : ${listaTipos}" th:value="${t}" th:text="${t}"></option>
+          </select>
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('tipo')}" th:errors="*{tipo}"></div>
+        </div>
+
+        <div class="col-12">
+          <label for="titulo" class="form-label">Titulo <span class="text-danger">*</span></label>
+          <input type="text" id="titulo" th:field="*{titulo}" class="form-control" maxlength="150"
+                 th:classappend="${#fields.hasErrors('titulo')} ? 'is-invalid'">
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('titulo')}" th:errors="*{titulo}"></div>
+        </div>
+
+        <div class="col-12">
+          <label for="mensaje" class="form-label">Mensaje <span class="text-danger">*</span></label>
+          <textarea id="mensaje" th:field="*{mensaje}" class="form-control" rows="4" maxlength="1000"
+                    th:classappend="${#fields.hasErrors('mensaje')} ? 'is-invalid'"></textarea>
+          <div class="invalid-feedback" th:if="${#fields.hasErrors('mensaje')}" th:errors="*{mensaje}"></div>
+        </div>
+
+        <div class="col-12">
+          <button type="submit" class="btn btn-primary">Enviar</button>
+          <a th:href="@{/notificacion/listar}" class="btn btn-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Acceso validado')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Acceso validado</h1>
+      <p>La asistencia se registro correctamente.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="alert alert-success" role="alert">Acceso permitido.</div>
+      <ul class="list-group mb-3">
+        <li class="list-group-item"><strong>Estudiante:</strong> <span th:text="${asistencia.estudiante.nombre}"></span></li>
+        <li class="list-group-item"><strong>Evento:</strong> <span th:text="${asistencia.evento.titulo}"></span></li>
+        <li class="list-group-item"><strong>Entrada:</strong>
+          <span th:text="${#temporals.format(asistencia.fechaHoraEntrada, 'dd/MM/yyyy HH:mm')}"></span></li>
+        <li class="list-group-item"><strong>Metodo:</strong> <span th:text="${asistencia.metodoValidacion}"></span></li>
+      </ul>
+      <a th:href="@{/codigoqr/validar}" class="btn btn-primary">Validar otro codigo</a>
+      <a th:href="@{/asistencia/listar}" class="btn btn-secondary">Ver asistencias</a>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

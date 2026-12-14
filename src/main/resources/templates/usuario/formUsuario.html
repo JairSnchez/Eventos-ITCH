@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Cuenta de usuario')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1 th:text="${cuenta == null} ? 'Nueva cuenta' : 'Editar cuenta'">Cuenta</h1>
+      <p th:text="${cuenta == null} ? 'La contraseña es temporal: el usuario la cambia al entrar.' : 'Deja la contraseña vacia para no cambiarla.'"></p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container" style="max-width: 640px;">
+      <div class="alert alert-danger" th:if="${errores != null}">
+        <ul class="mb-0"><li th:each="err : ${errores}" th:text="${err}"></li></ul>
+      </div>
+
+      <div class="card p-3 mb-3" th:if="${cuenta != null}">
+        <div class="d-flex align-items-center gap-3">
+          <img th:src="@{/imagenes/{f}(f=${cuenta.fotografia})}" alt="Foto" class="rounded-circle" width="72" height="72" style="object-fit: cover;">
+          <div class="small">
+            <div><strong>Usuario:</strong> <span th:text="${cuenta.username}"></span></div>
+            <div><strong>Alta:</strong> <span th:text="${cuenta.fechaRegistro != null ? #temporals.format(cuenta.fechaRegistro, 'dd/MM/yyyy HH:mm') : '-'}"></span></div>
+            <div><strong>Ultimo acceso:</strong> <span th:text="${cuenta.ultimoAcceso != null ? #temporals.format(cuenta.ultimoAcceso, 'dd/MM/yyyy HH:mm') : 'Nunca'}"></span></div>
+            <div><strong>Estatus:</strong> <span th:text="${cuenta.estatus == 1 ? 'Activa' : 'Dada de baja'}"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <form th:action="@{/usuario/guardar}" method="post" enctype="multipart/form-data" class="card p-4">
+        <input type="hidden" name="id" th:if="${cuenta != null}" th:value="${cuenta.id}">
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="nombre">Nombre *</label>
+            <input type="text" class="form-control" id="nombre" name="nombre" maxlength="150" required th:value="${datos.nombre()}">
+          </div>
+          <div class="col-md-6 mb-3">
+            <label class="form-label" for="apellidos">Apellidos *</label>
+            <input type="text" class="form-control" id="apellidos" name="apellidos" maxlength="150" required th:value="${datos.apellidos()}">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="rol">Rol *</label>
+          <select class="form-select" id="rol" name="rol" required th:disabled="${esPropia}">
+            <option value="">-- Selecciona un rol --</option>
+            <option th:each="r : ${roles}" th:value="${r}" th:selected="${r == datos.rol()}"
+                    th:text="${r.name() + ' - ' + r.descripcion}"></option>
+          </select>
+          <small class="text-muted" th:if="${esPropia}">No puedes cambiar tu propio rol.</small>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="identificador">Numero de control o RFC *</label>
+          <input type="text" class="form-control" id="identificador" name="identificador" maxlength="60" required th:value="${datos.identificador()}">
+          <small class="text-muted">Estudiante y docente: control (8). Invitado: RFC (13). Organizador y administrador: cualquiera.</small>
+        </div>
+        <div class="row">
+          <div class="col-md-7 mb-3">
+            <label class="form-label" for="correo">Correo *</label>
+            <input type="email" class="form-control" id="correo" name="correo" maxlength="150" required th:value="${datos.correo()}">
+          </div>
+          <div class="col-md-5 mb-3">
+            <label class="form-label" for="telefono">Telefono</label>
+            <input type="tel" class="form-control" id="telefono" name="telefono" maxlength="20" autocomplete="tel" inputmode="tel" pattern="[0-9+()\- ]{7,20}" title="Solo numeros y los signos + ( ) -" th:value="${datos.telefono()}">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="password" th:text="${cuenta == null} ? 'Contraseña temporal *' : 'Nueva contraseña'">Contraseña</label>
+          <input type="password" class="form-control" id="password" name="password" minlength="8" autocomplete="new-password" th:required="${cuenta == null}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="foto">Fotografia (opcional)</label>
+          <input type="file" class="form-control" id="foto" name="foto" accept="image/*">
+        </div>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary">Guardar</button>
+          <a th:href="@{/usuario/listar}" class="btn btn-secondary">Cancelar</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

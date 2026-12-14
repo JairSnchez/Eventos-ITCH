@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Asistencia del evento')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Asistencia del evento</h1>
+      <p th:if="${evento != null}" th:text="${evento.titulo}"></p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <form th:action="@{/asistencia/dias}" method="get" class="row g-2 mb-4">
+        <div class="col-md-8">
+          <select name="idEvento" class="form-select" required>
+            <option value="">-- Selecciona un evento --</option>
+            <option th:each="evt : ${listaEvento}" th:value="${evt.id}"
+                    th:selected="${evento != null and evento.id == evt.id}" th:text="${evt.titulo}"></option>
+          </select>
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-primary">Ver asistencia</button></div>
+      </form>
+
+      <th:block th:if="${evento != null}">
+        <div class="card p-3 mb-3">
+          <div th:text="${evento.tieneHorario() ? #temporals.format(evento.fechaInicio, 'dd/MM/yyyy') + ' al ' + #temporals.format(evento.fechaFin, 'dd/MM/yyyy') + ', de ' + evento.horaInicio + ' a ' + evento.horaFin : 'Sin horario'}"></div>
+          <div class="my-2">
+            <span class="badge" th:classappend="${hayEvento} ? 'bg-success' : 'bg-secondary'" th:text="${hayEvento} ? 'Hoy hay evento' : 'Hoy no hay evento'"></span>
+            <span class="badge" th:classappend="${abierta} ? 'bg-success' : 'bg-danger'" th:text="${abierta} ? 'Asistencia abierta' : 'Asistencia cerrada'"></span>
+          </div>
+          <div th:text="${'Minimo para constancia: ' + minimo + ' de ' + totalDias + ' dias (' + evento.porcentajeAsistencia + '%)'}"></div>
+        </div>
+
+        <form th:if="${abierta}" th:action="@{/asistencia/rapido}" method="post" class="row g-2 mb-3">
+          <input type="hidden" name="idEvento" th:value="${evento.id}">
+          <div class="col-md-6">
+            <input type="text" name="control" class="form-control" placeholder="Registro rapido: numero de control o RFC y Enter" required autofocus autocomplete="off">
+          </div>
+          <div class="col-auto"><button type="submit" class="btn btn-success">Registrar</button></div>
+        </form>
+
+        <form th:action="@{/asistencia/lista}" method="post">
+          <input type="hidden" name="idEvento" th:value="${evento.id}">
+          <h4>Inscritos</h4>
+          <div class="table-responsive">
+          <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+              <th th:if="${abierta or !#lists.isEmpty(diasPasados)}">
+                <input type="checkbox" class="form-check-input" title="Seleccionar todos"
+                       onchange="this.closest('table').querySelectorAll('input[name=presente]').forEach(c => c.checked = this.checked)">
+              </th>
+              <th>Participante</th><th>Control / RFC</th><th>Dias asistidos</th><th>Constancia</th><th>Hoy</th><th>QR</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="f : ${filas}">
+              <td th:if="${abierta or !#lists.isEmpty(diasPasados)}">
+                <input type="checkbox" class="form-check-input" name="presente" th:value="${f.inscripcion().id}">
+              </td>
+              <td th:text="${f.inscripcion().estudiante.nombre}"></td>
+              <td th:text="${f.inscripcion().estudiante.matricula}"></td>
+              <td th:text="${f.asistidos() + ' de ' + totalDias}"></td>
+              <td>
+                <span th:if="${f.cumple()}" class="badge bg-success">Cumple para constancia</span>
+                <span th:unless="${f.cumple()}" class="badge bg-secondary">Aun no cumple</span>
+              </td>
+              <td th:text="${f.asistioHoy() ? 'Si' : 'No'}"></td>
+              <td><a th:href="@{/codigoqr/inscripcion/{id}(id=${f.inscripcion().id})}" class="btn btn-sm btn-outline-primary">QR</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(filas)}"><td colspan="7" class="text-center">No hay inscritos en este evento.</td></tr>
+            </tbody>
+          </table>
+          </div>
+          <div class="row g-2 mb-4" th:if="${(abierta or !#lists.isEmpty(diasPasados)) and !#lists.isEmpty(filas)}">
+            <div class="col-auto" th:if="${!#lists.isEmpty(diasPasados)}">
+              <select name="fecha" class="form-select">
+                <option th:if="${abierta}" th:value="${hoy}">Hoy</option>
+                <option th:each="d : ${diasPasados}" th:value="${d}" th:text="${'Dia pasado: ' + #temporals.format(d, 'dd/MM/yyyy')}"></option>
+              </select>
+            </div>
+            <div class="col-auto"><button type="submit" class="btn btn-success">Registrar a los marcados</button></div>
+          </div>
+        </form>
+
+        <h4 class="mt-4">Registros de entrada</h4>
+        <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead><tr><th>Participante</th><th>Fecha y hora</th><th>Metodo</th><th>Asistio</th><th th:if="${esAdmin}">Acciones</th></tr></thead>
+          <tbody>
+          <tr th:each="a : ${registros}">
+            <td th:text="${a.estudiante.nombre}"></td>
+            <td th:text="${#temporals.format(a.fechaHoraEntrada, 'dd/MM/yyyy HH:mm')}"></td>
+            <td th:text="${a.metodoValidacion}"></td>
+            <td><span class="badge" th:classappend="${a.asistio} ? 'bg-success' : 'bg-secondary'" th:text="${a.asistio} ? 'SI' : 'NO'"></span></td>
+            <td th:if="${esAdmin}">
+              <form th:action="@{/asistencia/cambiar/{id}(id=${a.id})}" method="post" class="d-inline">
+                <input type="hidden" name="idEvento" th:value="${evento.id}">
+                <button type="submit" class="btn btn-sm btn-warning" th:text="${a.asistio} ? 'Marcar NO' : 'Marcar SI'"></button>
+              </form>
+              <form th:action="@{/asistencia/eliminar/{id}(id=${a.id})}" method="post" class="d-inline"
+                    th:attr="data-confirmar=${'¿Eliminar el registro de ' + a.estudiante.nombre + '?'}">
+                <input type="hidden" name="idEvento" th:value="${evento.id}">
+                <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+              </form>
+            </td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(registros)}"><td colspan="5" class="text-center">Todavia no hay registros.</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <a th:href="@{/evento/detalle/{id}(id=${evento.id})}" class="btn btn-secondary">Volver al evento</a>
+      </th:block>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

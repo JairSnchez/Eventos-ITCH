@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Sin privilegios')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Sin privilegios</h1>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="alert alert-danger" role="alert">No tienes el rol requerido para acceder a este modulo.</div>
+      <a th:href="@{/}" class="btn btn-secondary">Volver al inicio</a>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

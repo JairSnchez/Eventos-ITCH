@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Participantes')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Participantes</h1>
+      <p>Estudiantes, docentes e invitados activos.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <form th:action="@{/participante/listar}" method="get" data-todos="/participante/listar" class="d-flex gap-2 mb-3">
+        <input type="search" name="q" class="form-control" placeholder="Nombre, numero de control o correo" th:value="${q}">
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        <a th:href="@{/participante/listar}" class="btn btn-outline-secondary">Limpiar</a>
+      </form>
+      <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead><tr><th>ID</th><th>Nombre</th><th>Control / RFC</th><th>Correo</th><th>Tipo</th><th>Avisos sin leer</th><th>Acciones</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${lista}">
+          <td th:text="${p.id}"></td>
+          <td th:text="${p.nombre}"></td>
+          <td th:text="${p.matricula}"></td>
+          <td th:text="${p.correo}"></td>
+          <td th:text="${p.usuario.rol}"></td>
+          <td th:text="${sinLeer[p.id]}"></td>
+          <td>
+            <a th:href="@{/participante/panel/{id}(id=${p.id})}" class="btn btn-sm btn-info mb-1">Ver panel</a>
+            <a th:href="@{/inscripcion/crear(idEstudiante=${p.id})}" class="btn btn-sm btn-success mb-1">Inscribir</a>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(lista)}"><td colspan="7" class="text-center" th:text="${q != null and q != '' ? 'No hay coincidencias con tu busqueda' : 'No hay participantes.'}"></td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Asistencias del alumno')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Asistencias del alumno</h1>
+      <p th:text="${estudiante.nombre + ' (' + estudiante.matricula + ')'}"></p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <a th:href="@{/docente/estudiantes}" class="btn btn-secondary mb-4">Volver a la busqueda</a>
+      <th:block th:replace="~{fragmentos/historial :: historial(${filas})}"></th:block>
+      <p th:if="${#lists.isEmpty(filas)}">Este alumno no tiene inscripciones confirmadas.</p>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

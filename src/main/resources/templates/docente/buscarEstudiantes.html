@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Buscar estudiantes')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Buscar estudiantes</h1>
+      <p>Busca por nombre o matricula y consulta su historial de asistencia.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <form th:action="@{/docente/estudiantes}" method="get" data-todos="/docente/estudiantes" class="row g-2 mb-3">
+        <div class="col-md-8">
+          <input type="search" name="q" class="form-control" placeholder="Nombre o matricula" th:value="${q}">
+        </div>
+        <div class="col-auto"><button type="submit" class="btn btn-primary">Buscar</button></div>
+        <div class="col-auto"><a th:href="@{/docente/estudiantes}" class="btn btn-outline-secondary">Limpiar</a></div>
+      </form>
+
+      <table class="table table-striped align-middle">
+        <thead>
+        <tr><th>Estudiante</th><th>Matricula</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="e : ${listaEstudiante}">
+          <td th:text="${e.nombre}"></td>
+          <td th:text="${e.matricula}"></td>
+          <td><a th:href="@{/docente/historial/{id}(id=${e.id})}" class="btn btn-sm btn-info">Ver historial</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(listaEstudiante)}">
+          <td colspan="3" class="text-center" th:text="${q != null and q != '' ? 'No hay coincidencias con tu busqueda' : 'No hay estudiantes registrados.'}"></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

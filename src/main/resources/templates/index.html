@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Inicio')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Agenda de Eventos ITCH</h1>
+      <p>Eventos en curso y proximos.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <p th:if="${#lists.isEmpty(tarjetas)}" class="text-center">Por ahora no hay eventos proximos.</p>
+      <div class="row g-4">
+        <div class="col-lg-4 col-md-6" th:each="t : ${tarjetas}" th:with="e=${t.evento()}">
+          <div class="card h-100">
+            <img th:if="${e.espacio != null}" th:src="@{/imagenes/{img}(img=${e.espacio.fotoLugar != null ? e.espacio.fotoLugar : 'noImagen.jpg'})}"
+                 class="card-img-top" alt="Foto del lugar" style="height: 180px; object-fit: cover;">
+            <div class="card-body">
+              <div class="mb-2">
+                <span th:if="${e.categoria != null}" class="badge"
+                      th:style="'background-color:' + ${e.categoria.colorIdentificador != null ? e.categoria.colorIdentificador : '#036dda'}"
+                      th:text="${e.categoria.nombre}"></span>
+                <span th:if="${t.enCurso()}" class="badge bg-success">En curso</span>
+                <th:block th:replace="~{fragmentos/badges :: evento(${e.estado})}"></th:block>
+              </div>
+              <h5 class="card-title" th:text="${e.titulo}"></h5>
+              <p class="card-text" th:text="${e.descripcion}"></p>
+              <div th:if="${t.alerta()}" class="alert alert-warning py-2 small">
+                <i class="bi bi-cloud-lightning-rain"></i> Alerta de clima: <a th:href="@{/clima/eventos}" th:if="${sesionIniciada}">ver pronostico</a>
+                <span th:unless="${sesionIniciada}">hay riesgo de lluvia o viento fuerte.</span>
+              </div>
+              <ul class="list-unstyled small mb-0">
+                <li><i class="bi bi-calendar-event"></i> <span th:text="${t.horario()}"></span></li>
+                <li th:if="${e.espacio != null}"><i class="bi bi-geo-alt"></i>
+                  <span th:text="${e.espacio.nombre + (e.espacio.ubicacionFisica != null ? ' (' + e.espacio.ubicacionFisica + ')' : '')}"></span></li>
+                <li><i class="bi bi-people"></i> <span th:text="${t.libres() + ' lugares libres de ' + e.cupoMaximo}"></span></li>
+              </ul>
+            </div>
+            <div class="card-footer text-center" th:switch="${t.accion()}">
+              <a th:case="'LOGIN'" th:href="@{/login}">Inicia sesion para inscribirte</a>
+              <div th:case="'REGISTRO'">
+                <span>Tu registro:</span>
+                <th:block th:replace="~{fragmentos/badges :: inscripcion(${t.miEstado()}, ${null})}"></th:block>
+                <a th:href="@{/inscripcion/mias}" class="d-block">Mis inscripciones</a>
+              </div>
+              <a th:case="'ADMINISTRAR'" th:href="@{/evento/detalle/{id}(id=${e.id})}" class="btn btn-primary btn-sm">Administrar</a>
+              <form th:case="'INSCRIBIRME'" th:action="@{/inscripcion/guardar}" method="post">
+                <input type="hidden" name="idEvento" th:value="${e.id}">
+                <button type="submit" class="btn btn-success btn-sm">Inscribirme</button>
+              </form>
+              <form th:case="'SOLICITAR'" th:action="@{/solicitud/enviar}" method="post">
+                <input type="hidden" name="idEvento" th:value="${e.id}">
+                <button type="submit" class="btn btn-primary btn-sm">Solicitar inscripcion</button>
+              </form>
+              <span th:case="'CERRADO'" class="text-muted">Ya no recibe inscripciones</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

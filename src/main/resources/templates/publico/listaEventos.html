@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Eventos')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Eventos</h1>
+      <p>Eventos de hoy en adelante.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <table class="table table-striped align-middle">
+        <thead>
+        <tr>
+          <th>Titulo</th>
+          <th>Categoria</th>
+          <th>Lugar</th>
+          <th>Fecha inicio</th>
+          <th>Fecha fin</th>
+          <th>Horario</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="evt : ${listaEvento}">
+          <td th:text="${evt.titulo}"></td>
+          <td th:text="${evt.categoria != null ? evt.categoria.nombre : ''}"></td>
+          <td th:text="${evt.espacio != null ? evt.espacio.nombre : ''}"></td>
+          <td th:text="${#temporals.format(evt.fechaInicio, 'dd/MM/yyyy')}"></td>
+          <td th:text="${#temporals.format(evt.fechaFin, 'dd/MM/yyyy')}"></td>
+          <td th:text="${evt.horaInicio + ' - ' + evt.horaFin}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(listaEvento)}">
+          <td colspan="6" class="text-center">Por ahora no hay eventos programados.</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-parent</artifactId><version>4.1.1</version><relativePath/>
+  </parent>
+  <groupId>itch.tspw</groupId><artifactId>microservicios</artifactId><version>1.0.0</version>
+  <packaging>pom</packaging>
+  <modules>
+    <module>eureka-server</module>
+    <module>api-gateway</module>
+    <module>ms-usuarios</module>
+    <module>ms-eventos</module>
+    <module>ms-inscripciones</module>
+  </modules>
+  <properties><java.version>25</java.version><spring-cloud.version>2025.1.5</spring-cloud.version></properties>
+  <dependencyManagement><dependencies><dependency>
+    <groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-dependencies</artifactId>
+    <version>${spring-cloud.version}</version><type>pom</type><scope>import</scope>
+  </dependency></dependencies></dependencyManagement>
+</project>

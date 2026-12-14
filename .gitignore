@@ -1,0 +1,21 @@
+# Configuracion local con secretos
+/config/application.properties
+
+# Compilados y archivos de IDE
+/target/
+/.idea/
+
+# Respaldos de la base (datos personales)
+/respaldo/
+
+# Docker: contrasenas, copia de la base y fotos
+/.env
+/docker/init/
+/data/uploads/
+
+# Constancias PDF generadas
+/data/constancias/
+
+# Contrasenas de la entrega (no se suben)
+documentacion/entrega_final/Contrasenas_acceso.txt
+~$*

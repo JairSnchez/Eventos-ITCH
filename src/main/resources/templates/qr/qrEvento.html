@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('QR del evento')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>QR del evento</h1>
+      <p th:text="${evento.titulo} + ' - ' + ${#temporals.format(hoy, 'dd/MM/yyyy')}"></p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container text-center">
+      <p>Proyecta este codigo. Cada participante lo escanea con su celular para registrar su entrada de hoy.</p>
+      <img th:src="${qrImagen}" alt="QR del evento" class="img-fluid mb-3" style="max-width: 360px;">
+      <p class="text-muted small"><span th:text="${url}"></span></p>
+      <a th:href="@{/evento/detalle/{id}(id=${evento.id})}" class="btn btn-secondary">Volver al evento</a>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

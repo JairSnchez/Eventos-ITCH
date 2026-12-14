@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Codigos QR')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Codigos QR</h1>
+      <p>Codigos de acceso generados para los eventos que administras.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <div class="d-flex justify-content-end mb-3">
+        <a th:href="@{/codigoqr/validar}" class="btn btn-primary">Registrar con codigo QR</a>
+      </div>
+      <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead><tr><th>ID</th><th>Evento</th><th>Participante</th><th>Dia</th><th>Vence</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>
+        <tr th:each="qr : ${listaCodigoQR}">
+          <td th:text="${qr.id}"></td>
+          <td th:text="${qr.inscripcion.evento.titulo}"></td>
+          <td th:text="${qr.inscripcion.estudiante.nombre}"></td>
+          <td th:text="${qr.fechaDia != null ? #temporals.format(qr.fechaDia, 'dd/MM/yyyy') : ''}"></td>
+          <td th:text="${#temporals.format(qr.fechaExpiracion, 'dd/MM/yyyy HH:mm')}"></td>
+          <td>
+            <span th:if="${qr.fueUsado}" class="badge bg-success">Usado</span>
+            <span th:if="${!qr.fueUsado and qr.fechaExpiracion.isAfter(ahora)}" class="badge bg-warning text-dark">Pendiente</span>
+            <span th:if="${!qr.fueUsado and !qr.fechaExpiracion.isAfter(ahora)}" class="badge bg-secondary">Vencido sin usar</span>
+          </td>
+          <td><a th:href="@{/codigoqr/inscripcion/{id}(id=${qr.inscripcion.id})}" class="btn btn-sm btn-info">Ver QR</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(listaCodigoQR)}"><td colspan="7" class="text-center">No hay codigos QR generados.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

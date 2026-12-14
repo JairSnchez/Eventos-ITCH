@@ -1,0 +1,48 @@
+# Levantar:  docker compose up -d --build
+# Detener:   docker compose down        (los datos se conservan)
+# Las contrasenas y direcciones se leen del archivo .env (ver .env.example)
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    # Los nombres de tabla no distinguen mayusculas, igual que en MySQL para Windows
+    command: --lower-case-table-names=1
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:?Falta MYSQL_PASSWORD en el archivo .env}
+      MYSQL_DATABASE: tspproyecto
+      TZ: America/Mexico_City
+    volumes:
+      - mysql_datos:/var/lib/mysql
+      # Los .sql de esta carpeta se cargan solo la primera vez (cuando el volumen esta vacio)
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      MYSQL_HOST: db
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080}
+      APP_QR_SECRETO: ${APP_QR_SECRETO:-}
+      # Contrasenas de las cuentas iniciales (ver .env.example)
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      TEMP_PASSWORD: ${TEMP_PASSWORD:-}
+      # La hora importa: la asistencia abre y cierra segun el reloj del contenedor
+      TZ: America/Mexico_City
+    volumes:
+      - ${UPLOAD_DIR:-./data/uploads}:/data/uploads/imagenes
+      - ./data/constancias:/app/data/constancias
+    restart: unless-stopped
+
+volumes:
+  mysql_datos:

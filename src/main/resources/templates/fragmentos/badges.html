@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Etiqueta de color para el estado de un Evento. Uso:
+     <th:block th:replace="~{fragmentos/badges :: evento(${evt.estado})}"></th:block> -->
+<th:block th:fragment="evento(estado)" th:switch="${estado?.name()}">
+  <span th:case="'PROGRAMADO'" class="badge bg-primary" th:text="${estado}"></span>
+  <span th:case="'EN_RIESGO'" class="badge bg-warning text-dark" th:text="${estado}"></span>
+  <span th:case="'MANTENIDO'" class="badge bg-success" th:text="${estado}"></span>
+  <span th:case="'REPROGRAMADO'" class="badge bg-info text-dark" th:text="${estado}"></span>
+  <span th:case="'CAMBIO_UBICACION'" class="badge bg-secondary" th:text="${estado}"></span>
+  <span th:case="'CANCELADO'" class="badge bg-danger" th:text="${estado}"></span>
+  <span th:case="'FINALIZADO'" class="badge bg-dark" th:text="${estado}"></span>
+  <span th:case="*" class="badge bg-light text-dark">-</span>
+</th:block>
+
+<!-- Etiqueta de color para el estadoDisponibilidad de una Agenda. Uso:
+     <th:block th:replace="~{fragmentos/badges :: agenda(${ag.estadoDisponibilidad})}"></th:block> -->
+<th:block th:fragment="agenda(estado)" th:switch="${estado?.name()}">
+  <span th:case="'OCUPADO'" class="badge bg-primary" th:text="${estado}"></span>
+  <span th:case="'DISPONIBLE'" class="badge bg-success" th:text="${estado}"></span>
+  <span th:case="'CANCELADO'" class="badge bg-danger" th:text="${estado}"></span>
+  <span th:case="*" class="badge bg-light text-dark">-</span>
+</th:block>
+
+<!-- Estado de una inscripcion; posicion = lugar en la lista de espera (puede ser null) -->
+<th:block th:fragment="inscripcion(estado, posicion)" th:switch="${estado.name()}">
+  <span th:case="'INSCRITO'" class="badge bg-success">INSCRITO</span>
+  <span th:case="'EN_LISTA_ESPERA'" class="badge bg-warning text-dark"
+        th:text="${posicion != null ? 'EN ESPERA - posicion ' + posicion : 'EN LISTA DE ESPERA'}"></span>
+  <span th:case="'SOLICITADA'" class="badge bg-info text-dark">SOLICITADA</span>
+  <span th:case="'SIN_CUPO'" class="badge bg-secondary">SIN CUPO</span>
+  <span th:case="'CANCELADO'" class="badge bg-secondary">CANCELADO</span>
+  <span th:case="'RECHAZADA'" class="badge bg-danger">RECHAZADA</span>
+</th:block>
+
+</body>
+</html>

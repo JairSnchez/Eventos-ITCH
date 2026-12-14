@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Inscripciones')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1>Inscripciones</h1>
+      <p>Registros de los eventos que administras.</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+        <form th:action="@{/inscripcion/listar}" method="get" data-todos="/inscripcion/listar" class="d-flex gap-2">
+          <input type="search" name="q" class="form-control" placeholder="Evento o participante" th:value="${q}">
+          <button type="submit" class="btn btn-primary">Buscar</button>
+          <a th:href="@{/inscripcion/listar}" class="btn btn-outline-secondary">Limpiar</a>
+        </form>
+        <a th:href="@{/inscripcion/crear}" class="btn btn-success">Nueva inscripcion</a>
+      </div>
+
+      <div class="table-responsive">
+      <table class="table table-striped align-middle">
+        <thead>
+        <tr><th>ID</th><th>Evento</th><th>Participante</th><th>Tipo</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="i : ${listaInscripcion}">
+          <td th:text="${i.id}"></td>
+          <td th:text="${i.evento.titulo}"></td>
+          <td th:text="${i.estudiante.nombre}"></td>
+          <td th:text="${i.estudiante.usuario != null ? i.estudiante.usuario.rol : 'SIN CUENTA'}"></td>
+          <td th:text="${#temporals.format(i.fechaInscripcion, 'dd/MM/yyyy HH:mm')}"></td>
+          <td><th:block th:replace="~{fragmentos/badges :: inscripcion(${i.estado}, ${posiciones[i.id]})}"></th:block></td>
+          <td>
+            <a th:href="@{/inscripcion/evento/{id}(id=${i.evento.id})}" class="btn btn-sm btn-info mb-1">Ver evento</a>
+            <a th:if="${i.estado.name() == 'INSCRITO'}" th:href="@{/codigoqr/inscripcion/{id}(id=${i.id})}" class="btn btn-sm btn-outline-primary mb-1">QR</a>
+            <form th:if="${(i.estado.name() == 'INSCRITO' or i.estado.name() == 'EN_LISTA_ESPERA') and !i.evento.yaEmpezo()}"
+                  th:action="@{/inscripcion/cancelar/{id}(id=${i.id})}" method="post" class="d-inline"
+                  th:attr="data-confirmar=${'¿Dar de baja a ' + i.estudiante.nombre + '?'}">
+              <input type="hidden" name="volver" value="lista">
+              <button type="submit" class="btn btn-sm btn-danger mb-1">Dar de baja</button>
+            </form>
+          </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(listaInscripcion)}">
+          <td colspan="7" class="text-center" th:text="${q != null and q != '' ? 'No hay coincidencias con tu busqueda' : 'No hay inscripciones registradas.'}"></td>
+        </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>

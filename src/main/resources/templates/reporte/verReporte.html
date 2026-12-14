@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos/layout :: head('Reporte guardado')}"></head>
+<body class="page">
+<header th:replace="~{fragmentos/fragment :: header}"></header>
+
+<main class="main">
+  <div class="page-title dark-background">
+    <div class="container position-relative">
+      <h1><span th:text="${reporte.tipoReporte.etiqueta}"></span></h1>
+      <p th:text="${reporte.parametrosFiltro + ' - guardado el ' + #temporals.format(reporte.fechaGeneracion, 'dd/MM/yyyy HH:mm')}"></p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div th:if="${msg}" class="alert alert-success" role="alert" th:text="${msg}"></div>
+      <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+      <th:block th:replace="~{fragmentos/reporte :: contenido(${reporte})}"></th:block>
+      <div class="d-flex gap-2">
+        <a th:href="@{/reporte/vista-pdf(id=${reporte.id})}" class="btn btn-info">Vista previa del PDF</a>
+        <a th:href="@{/reporte/listar}" class="btn btn-secondary">Reportes guardados</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragmentos/fragment :: footer}"></footer>
+<th:block th:replace="~{fragmentos/layout :: scripts}"></th:block>
+</body>
+</html>
